@@ -111,7 +111,7 @@ function KpiCard({
       {/* ── Middle Row: Large Numerical Value & Trend Sparkline ── */}
       <div className="flex items-end justify-between gap-3">
         <div className="min-w-0">
-          <p className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight truncate">
+          <p className="text-xl sm:text-2xl lg:text-3xl font-black text-slate-900 tracking-tight leading-tight whitespace-normal break-words">
             {value}
           </p>
         </div>
