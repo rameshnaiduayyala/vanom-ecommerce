@@ -100,7 +100,8 @@ export async function createOrder(userId, {
   items: directItems,
   shippingCharges = 0,
   tax = 0,
-  discount = 0
+    discount = 0,
+    ignoreCart = false
 }) {
   if (!shippingAddress) {
     throw new AppError(MESSAGES.SHIPPING_ADDRESS_REQUIRED, HTTP_STATUS.BAD_REQUEST, "SHIPPING_ADDRESS_REQUIRED");
@@ -139,12 +140,49 @@ export async function createOrder(userId, {
   });
 
   const result = await prisma.$transaction(async (tx) => {
-    let cart = await tx.cart.findUnique({
-      where: { userId },
-      include: {
-        items: { include: { product: { include: { countries: true } }, variant: { include: { countries: true } } } }
+    let cart;
+
+    if (ignoreCart) {
+      if (!Array.isArray(directItems) || directItems.length === 0) {
+        throw new AppError(MESSAGES.CART_EMPTY, HTTP_STATUS.BAD_REQUEST, "CART_EMPTY");
       }
-    });
+
+      const manualItems = [];
+      for (const item of directItems) {
+        const productId = item.productId || item.id;
+        const variantId = item.variantId || null;
+        const product = await tx.product.findUnique({
+          where: { id: productId },
+          include: { countries: true }
+        });
+        const variant = variantId
+          ? await tx.productVariant.findUnique({
+              where: { id: variantId },
+              include: { countries: true }
+            })
+          : null;
+
+        if (!product || product.isActive === false || (variantId && (!variant || variant.isActive === false))) {
+          throw new AppError("One or more selected products are unavailable", HTTP_STATUS.BAD_REQUEST, "PRODUCT_UNAVAILABLE");
+        }
+
+        manualItems.push({
+          productId,
+          variantId,
+          quantity: Math.max(1, Number(item.quantity) || 1),
+          product,
+          variant
+        });
+      }
+      cart = { id: null, items: manualItems };
+    } else {
+      cart = await tx.cart.findUnique({
+        where: { userId },
+        include: {
+          items: { include: { product: { include: { countries: true } }, variant: { include: { countries: true } } } }
+        }
+      });
+    }
 
     // If server-side cart is empty but client passed items in the request, automatically populate cart items
     if ((!cart || !cart.items.length) && Array.isArray(directItems) && directItems.length > 0) {
@@ -266,7 +304,9 @@ export async function createOrder(userId, {
       tx
     });
 
-    await tx.cartItem.deleteMany({ where: { cartId: cart.id } });
+    if (cart.id) {
+      await tx.cartItem.deleteMany({ where: { cartId: cart.id } });
+    }
     return order;
   });
 
@@ -288,6 +328,48 @@ export async function createOrder(userId, {
     .catch((emailErr) => console.warn("[Email] Order booked email failed:", emailErr.message));
 
   return formatOrder(result);
+}
+
+export async function createAdminOrder({
+  customerId,
+  newCustomer,
+  status = "CONFIRMED",
+  ...orderInput
+}) {
+  let resolvedCustomerId = customerId;
+
+  if (!resolvedCustomerId && newCustomer?.email) {
+    const { randomBytes } = await import("node:crypto");
+    const { createUser } = await import("../users/user.service.js");
+    const createdCustomer = await createUser({
+      email: newCustomer.email,
+      firstName: newCustomer.firstName || null,
+      lastName: newCustomer.lastName || null,
+      phone: newCustomer.phone || null,
+      role: "USER",
+      password: randomBytes(18).toString("base64url")
+    });
+    resolvedCustomerId = createdCustomer.id;
+  }
+
+  if (!resolvedCustomerId) {
+    throw new AppError("A customer is required", HTTP_STATUS.BAD_REQUEST, "CUSTOMER_REQUIRED");
+  }
+
+  const customer = await prisma.user.findUnique({
+    where: { id: resolvedCustomerId },
+    select: { id: true, role: true, isActive: true }
+  });
+
+  if (!customer || !customer.isActive || customer.role === "SUPERADMIN") {
+    throw new AppError("Select an active customer account", HTTP_STATUS.BAD_REQUEST, "INVALID_CUSTOMER");
+  }
+
+  const order = await createOrder(resolvedCustomerId, { ...orderInput, ignoreCart: true });
+  if (status && status !== order.status) {
+    return updateStatus(order.id, status);
+  }
+  return order;
 }
 
 export async function listOrders({ userId, page, limit, skip, status }) {

@@ -21,12 +21,14 @@ import {
   Printer,
   FileText,
   FileSpreadsheet,
+  Plus,
 } from "lucide-react";
 import { openDirectInvoicePdf } from "@/utils/invoice.js";
 import { exportOrdersToExcel } from "@/utils/excel.js";
 import { AdminOrderDetailsModal } from "../components/AdminOrderDetailsModal.jsx";
 import { Pagination } from "@/components/common/Pagination.jsx";
 import { useTablePagination } from "@/hooks/useTablePagination.js";
+import { ManualRetailOrderModal } from "./components/ManualRetailOrderModal.jsx";
 
 export function AdminRetailOrdersPage() {
   const [searchTerm, setSearchTerm] = useState("");
@@ -34,6 +36,7 @@ export function AdminRetailOrdersPage() {
   const [selectedOrder, setSelectedOrder] = useState(null);
   const [invoiceOrder, setInvoiceOrder] = useState(null);
   const [isExporting, setIsExporting] = useState(false);
+  const [isManualOrderOpen, setIsManualOrderOpen] = useState(false);
   const queryClient = useQueryClient();
 
   const {
@@ -159,6 +162,14 @@ export function AdminRetailOrdersPage() {
         </div>
 
         <div className="flex items-center gap-3">
+          <Button
+            size="sm"
+            onClick={() => setIsManualOrderOpen(true)}
+            className="gap-1.5 bg-emerald-700 text-white hover:bg-emerald-800"
+          >
+            <Plus className="h-3.5 w-3.5" />
+            Add Order
+          </Button>
           <Button
             variant="outline"
             size="sm"
@@ -405,6 +416,11 @@ export function AdminRetailOrdersPage() {
         isOpen={Boolean(selectedOrder)}
         onClose={() => setSelectedOrder(null)}
         onStatusChange={handleStatusChange}
+      />
+
+      <ManualRetailOrderModal
+        isOpen={isManualOrderOpen}
+        onClose={() => setIsManualOrderOpen(false)}
       />
     </div>
   );
