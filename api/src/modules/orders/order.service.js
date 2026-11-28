@@ -332,15 +332,32 @@ export async function createOrder(userId, {
 
 export async function createAdminOrder({
   customerId,
+  newCustomer,
   status = "CONFIRMED",
   ...orderInput
 }) {
-  if (!customerId) {
+  let resolvedCustomerId = customerId;
+
+  if (!resolvedCustomerId && newCustomer?.email) {
+    const { randomBytes } = await import("node:crypto");
+    const { createUser } = await import("../users/user.service.js");
+    const createdCustomer = await createUser({
+      email: newCustomer.email,
+      firstName: newCustomer.firstName || null,
+      lastName: newCustomer.lastName || null,
+      phone: newCustomer.phone || null,
+      role: "USER",
+      password: randomBytes(18).toString("base64url")
+    });
+    resolvedCustomerId = createdCustomer.id;
+  }
+
+  if (!resolvedCustomerId) {
     throw new AppError("A customer is required", HTTP_STATUS.BAD_REQUEST, "CUSTOMER_REQUIRED");
   }
 
   const customer = await prisma.user.findUnique({
-    where: { id: customerId },
+    where: { id: resolvedCustomerId },
     select: { id: true, role: true, isActive: true }
   });
 
@@ -348,7 +365,7 @@ export async function createAdminOrder({
     throw new AppError("Select an active customer account", HTTP_STATUS.BAD_REQUEST, "INVALID_CUSTOMER");
   }
 
-  const order = await createOrder(customerId, { ...orderInput, ignoreCart: true });
+  const order = await createOrder(resolvedCustomerId, { ...orderInput, ignoreCart: true });
   if (status && status !== order.status) {
     return updateStatus(order.id, status);
   }

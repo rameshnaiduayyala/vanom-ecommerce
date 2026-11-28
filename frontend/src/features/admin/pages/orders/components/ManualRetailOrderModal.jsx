@@ -24,6 +24,8 @@ function getItems(response) {
 export function ManualRetailOrderModal({ isOpen, onClose }) {
   const queryClient = useQueryClient();
   const [customerId, setCustomerId] = useState("");
+  const [customerMode, setCustomerMode] = useState("existing");
+  const [newCustomer, setNewCustomer] = useState({ firstName: "", lastName: "", email: "", phone: "" });
   const [items, setItems] = useState([{ productId: "", quantity: 1 }]);
   const [address, setAddress] = useState(emptyAddress);
   const [shippingCharges, setShippingCharges] = useState("0");
@@ -58,6 +60,8 @@ export function ManualRetailOrderModal({ isOpen, onClose }) {
 
   const handleClose = () => {
     setCustomerId("");
+    setCustomerMode("existing");
+    setNewCustomer({ firstName: "", lastName: "", email: "", phone: "" });
     setItems([{ productId: "", quantity: 1 }]);
     setAddress(emptyAddress);
     setShippingCharges("0");
@@ -75,8 +79,12 @@ export function ManualRetailOrderModal({ isOpen, onClose }) {
 
   const handleSubmit = (event) => {
     event.preventDefault();
-    if (!customerId || items.some((item) => !item.productId)) {
-      toast.error("Missing Details", "Select a customer and a product for every order line.");
+    if ((customerMode === "existing" && !customerId) || (customerMode === "new" && (!newCustomer.email || !newCustomer.firstName))) {
+      toast.error("Missing Customer", customerMode === "new" ? "Enter the new customer’s name and email." : "Select an existing customer.");
+      return;
+    }
+    if (items.some((item) => !item.productId)) {
+      toast.error("Missing Items", "Select a product for every order line.");
       return;
     }
     if (!address.fullName || !address.addressLine1 || !address.city || !address.postalCode || !address.countryCode) {
@@ -85,7 +93,7 @@ export function ManualRetailOrderModal({ isOpen, onClose }) {
     }
 
     createMutation.mutate({
-      customerId,
+      ...(customerMode === "existing" ? { customerId } : { newCustomer }),
       status: "CONFIRMED",
       currencyCode: address.countryCode === "IN" ? "INR" : "USD",
       shippingAddress: address,
@@ -101,6 +109,7 @@ export function ManualRetailOrderModal({ isOpen, onClose }) {
 
   const inputClass = "w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs text-slate-800 outline-none focus:border-emerald-600";
   const labelClass = "mb-1 block text-[11px] font-bold uppercase tracking-wide text-slate-500";
+  const updateNewCustomer = (field, value) => setNewCustomer((current) => ({ ...current, [field]: value }));
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4 backdrop-blur-sm">
@@ -117,15 +126,30 @@ export function ManualRetailOrderModal({ isOpen, onClose }) {
 
         <div className="space-y-5 overflow-y-auto p-5">
           <div>
-            <label className={labelClass}>Customer</label>
-            <select value={customerId} onChange={(event) => setCustomerId(event.target.value)} className={inputClass} disabled={usersLoading}>
-              <option value="">{usersLoading ? "Loading customers..." : "Select customer"}</option>
-              {users.filter((user) => user.role !== "SUPERADMIN").map((user) => (
-                <option key={user.id} value={user.id}>
-                  {`${user.firstName || ""} ${user.lastName || ""}`.trim() || user.email} — {user.email}
-                </option>
-              ))}
-            </select>
+            <div className="mb-2 flex items-center justify-between">
+              <label className={labelClass}>Customer</label>
+              <div className="inline-flex rounded-lg border border-slate-200 bg-slate-50 p-1 text-[11px] font-bold">
+                <button type="button" onClick={() => setCustomerMode("existing")} className={`rounded-md px-2.5 py-1 ${customerMode === "existing" ? "bg-white text-emerald-700 shadow-sm" : "text-slate-500"}`}>Existing</button>
+                <button type="button" onClick={() => setCustomerMode("new")} className={`rounded-md px-2.5 py-1 ${customerMode === "new" ? "bg-white text-emerald-700 shadow-sm" : "text-slate-500"}`}>New customer</button>
+              </div>
+            </div>
+            {customerMode === "existing" ? (
+              <select value={customerId} onChange={(event) => setCustomerId(event.target.value)} className={inputClass} disabled={usersLoading}>
+                <option value="">{usersLoading ? "Loading customers..." : "Select customer"}</option>
+                {users.filter((user) => user.role !== "SUPERADMIN").map((user) => (
+                  <option key={user.id} value={user.id}>
+                    {`${user.firstName || ""} ${user.lastName || ""}`.trim() || user.email} — {user.email}
+                  </option>
+                ))}
+              </select>
+            ) : (
+              <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+                <input value={newCustomer.firstName} onChange={(event) => updateNewCustomer("firstName", event.target.value)} placeholder="First name" className={inputClass} />
+                <input value={newCustomer.lastName} onChange={(event) => updateNewCustomer("lastName", event.target.value)} placeholder="Last name" className={inputClass} />
+                <input type="email" value={newCustomer.email} onChange={(event) => updateNewCustomer("email", event.target.value)} placeholder="Email address" className={inputClass} />
+                <input value={newCustomer.phone} onChange={(event) => updateNewCustomer("phone", event.target.value)} placeholder="Phone (optional)" className={inputClass} />
+              </div>
+            )}
           </div>
 
           <div>

@@ -8,10 +8,19 @@ export async function adminRoutes(fastify) {
     schema: {
       body: {
         type: "object",
-        required: ["customerId", "shippingAddress", "items"],
+        required: ["shippingAddress", "items"],
         additionalProperties: true,
         properties: {
           customerId: { type: "string", minLength: 1 },
+          newCustomer: {
+            type: "object",
+            properties: {
+              email: { type: "string", format: "email" },
+              firstName: { type: "string", maxLength: 100 },
+              lastName: { type: "string", maxLength: 100 },
+              phone: { type: "string", maxLength: 50 }
+            }
+          },
           status: { type: "string", enum: ["PENDING_PAYMENT", "CONFIRMED", "PROCESSING"] },
           countryId: { type: "string" },
           currencyCode: { type: "string" },
