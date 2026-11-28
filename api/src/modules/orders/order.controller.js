@@ -18,6 +18,15 @@ export async function create(request, reply) {
   });
 }
 
+export async function createAdminOrder(request, reply) {
+  const result = await orderService.createAdminOrder(request.body || {});
+  return sendSuccess(reply, {
+    statusCode: HTTP_STATUS.CREATED,
+    message: "Manual retail order created successfully",
+    data: result
+  });
+}
+
 export async function checkout(request, reply) {
   const result = await checkoutService.processCheckout({
     userId: request.user.sub,

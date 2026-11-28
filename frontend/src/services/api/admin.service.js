@@ -4,6 +4,10 @@ import { userService } from "./user.service.js";
 import { companyService } from "./company.service.js";
 
 export const adminService = {
+  createManualOrder: async (payload) => {
+    return apiClient.post("/admin/orders", payload);
+  },
+
   getDashboardMetrics: async (params = {}) => {
     return apiClient.get("/admin/metrics", { params });
   },
