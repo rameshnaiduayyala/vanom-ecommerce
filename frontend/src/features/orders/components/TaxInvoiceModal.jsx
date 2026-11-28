@@ -2,7 +2,7 @@ import React from "react";
 import { FileText, Printer, X, Building2 } from "lucide-react";
 import { Button } from "../../../components/ui/Button.jsx";
 import { formatPrice, formatDate } from "../../../utils/formatters.js";
-import vanomLogo from "../../../assets/logo.png";
+const invoiceLogo = "/invoicelogo.png";
 
 export function TaxInvoiceModal({
   order,
@@ -57,11 +57,20 @@ export function TaxInvoiceModal({
           <div className="flex flex-col sm:flex-row justify-between items-start gap-6 border-b-2 border-brand-600 pb-6">
             <div className="space-y-2">
               <div className="flex items-center gap-3">
-                <img
-                  src={vanomLogo}
-                  alt="Vanom Enterprise Logo"
-                  className="h-10 sm:h-12 w-auto object-contain"
-                />
+                <div
+                  className="inline-flex rounded-md px-2 py-1"
+                  style={{
+                    backgroundColor: "#072B18",
+                    printColorAdjust: "exact",
+                    WebkitPrintColorAdjust: "exact",
+                  }}
+                >
+                  <img
+                    src={invoiceLogo}
+                    alt="Vanom Wholesale & Retailers"
+                    className="h-10 sm:h-12 w-auto object-contain"
+                  />
+                </div>
               </div>
               <div className="text-[11px] text-text-muted mt-2 space-y-0.5 pl-1">
                 <p>GSTIN: 27AABCV1234F1Z9</p>
