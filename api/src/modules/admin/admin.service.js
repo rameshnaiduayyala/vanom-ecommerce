@@ -88,6 +88,11 @@ export async function getDashboardMetrics(timeRange = "30d") {
     return sum + Number(o.total || 0);
   }, 0);
 
+  const b2bOrders = ordersList.filter((o) => Boolean(o.organizationId));
+  const b2cOrders = ordersList.filter((o) => !o.organizationId);
+  const b2bRevenue = b2bOrders.reduce((sum, o) => sum + Number(o.total || 0), 0);
+  const b2cRevenue = b2cOrders.reduce((sum, o) => sum + Number(o.total || 0), 0);
+
   const todayRevenue = todayOrdersList.reduce((sum, o) => {
     return sum + Number(o.total || 0);
   }, 0);
@@ -109,7 +114,8 @@ export async function getDashboardMetrics(timeRange = "30d") {
         month: `${String(hr).padStart(2, "0")}:00`,
         revenue: Math.round(rev * 100) / 100,
         orders: bucketOrders.length,
-        b2b: Math.round(b2bRev * 100) / 100
+        b2b: Math.round(b2bRev * 100) / 100,
+        b2c: Math.round((rev - b2bRev) * 100) / 100
       };
     });
   } else if (timeRange === "3d" || timeRange === "7d") {
@@ -127,7 +133,8 @@ export async function getDashboardMetrics(timeRange = "30d") {
         month: label,
         revenue: Math.round(rev * 100) / 100,
         orders: dayOrders.length,
-        b2b: Math.round(b2bRev * 100) / 100
+        b2b: Math.round(b2bRev * 100) / 100,
+        b2c: Math.round((rev - b2bRev) * 100) / 100
       };
     });
   } else if (timeRange === "15d" || timeRange === "30d") {
@@ -147,7 +154,8 @@ export async function getDashboardMetrics(timeRange = "30d") {
         month: timeRange === "15d" ? `Days ${wIdx * 5 + 1}-${(wIdx + 1) * 5}` : `Week ${wIdx + 1}`,
         revenue: Math.round(rev * 100) / 100,
         orders: windowOrders.length,
-        b2b: Math.round(b2bRev * 100) / 100
+        b2b: Math.round(b2bRev * 100) / 100,
+        b2c: Math.round((rev - b2bRev) * 100) / 100
       };
     });
   } else {
@@ -171,7 +179,8 @@ export async function getDashboardMetrics(timeRange = "30d") {
         month: count <= 6 ? `${months[mIdx]} ${String(y).slice(-2)}` : months[mIdx],
         revenue: Math.round(rev * 100) / 100,
         orders: monthOrders.length,
-        b2b: Math.round(b2bRev * 100) / 100
+        b2b: Math.round(b2bRev * 100) / 100,
+        b2c: Math.round((rev - b2bRev) * 100) / 100
       };
     });
   }
@@ -215,6 +224,18 @@ export async function getDashboardMetrics(timeRange = "30d") {
     timeRange,
     totalRevenue,
     totalOrders: ordersCount,
+    channels: {
+      b2b: {
+        revenue: Math.round(b2bRevenue * 100) / 100,
+        orders: b2bOrders.length,
+        averageOrderValue: b2bOrders.length ? Math.round((b2bRevenue / b2bOrders.length) * 100) / 100 : 0
+      },
+      b2c: {
+        revenue: Math.round(b2cRevenue * 100) / 100,
+        orders: b2cOrders.length,
+        averageOrderValue: b2cOrders.length ? Math.round((b2cRevenue / b2cOrders.length) * 100) / 100 : 0
+      }
+    },
     activeCustomers: usersCount,
     activeCompanies: companiesCount,
     pendingApplications: pendingCompaniesCount,

@@ -20,7 +20,6 @@ import {
   Truck,
   Building,
 } from "lucide-react";
-import vanomLogo from "@/assets/logo.png";
 import { VANOM_COMPANY_DETAILS } from "@/constants/company.js";
 import { apiClient } from "@/services/api/axios.js";
 

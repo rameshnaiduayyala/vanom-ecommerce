@@ -12,6 +12,7 @@ import { TrendingUp, BarChart2, Loader2 } from "lucide-react";
 
 export function DashboardRevenueChart({ series = [], isLoading = false, isFetching = false }) {
   const totalB2B = series.reduce((sum, item) => sum + (Number(item.b2b) || 0), 0);
+  const totalB2C = series.reduce((sum, item) => sum + (Number(item.b2c) || 0), 0);
   const totalGross = series.reduce((sum, item) => sum + (Number(item.revenue) || 0), 0);
 
   const hasData = Array.isArray(series) && series.length > 0;
@@ -51,6 +52,14 @@ export function DashboardRevenueChart({ series = [], isLoading = false, isFetchi
               <span className="text-slate-700 font-semibold text-[11px]">B2B Wholesale</span>
               <span className="font-bold text-[#006B3C] text-[11px] ml-1">
                 ${totalB2B.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+              </span>
+            </div>
+
+            <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-blue-50/80 border border-blue-100">
+              <span className="w-2.5 h-2.5 rounded-full bg-blue-600" />
+              <span className="text-slate-700 font-semibold text-[11px]">B2C Retail</span>
+              <span className="font-bold text-blue-700 text-[11px] ml-1">
+                ${totalB2C.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
               </span>
             </div>
 
@@ -117,7 +126,11 @@ export function DashboardRevenueChart({ series = [], isLoading = false, isFetchi
                 <Tooltip
                   formatter={(value, name) => [
                     `$${Number(value).toLocaleString()}`,
-                    name === "b2b" ? "B2B Wholesale" : "Total Gross Revenue",
+                    name === "b2b"
+                      ? "B2B Wholesale"
+                      : name === "b2c"
+                      ? "B2C Retail"
+                      : "Total Gross Revenue",
                   ]}
                   contentStyle={{
                     backgroundColor: "#FFFFFF",
@@ -137,6 +150,14 @@ export function DashboardRevenueChart({ series = [], isLoading = false, isFetchi
                   strokeWidth={2.5}
                   fillOpacity={1}
                   fill="url(#colorB2B)"
+                />
+                <Area
+                  type="monotone"
+                  dataKey="b2c"
+                  stroke="#2563EB"
+                  strokeWidth={2.5}
+                  fillOpacity={0.12}
+                  fill="#2563EB"
                 />
                 <Area
                   type="monotone"

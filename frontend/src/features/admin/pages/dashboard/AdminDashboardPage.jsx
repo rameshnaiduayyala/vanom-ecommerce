@@ -5,6 +5,7 @@ import { DashboardKpiCards } from "./components/DashboardKpiCards.jsx";
 import { DashboardRevenueChart } from "./components/DashboardRevenueChart.jsx";
 import { DashboardCategoryChart } from "./components/DashboardCategoryChart.jsx";
 import { DashboardRecentActivity } from "./components/DashboardRecentActivity.jsx";
+import { DashboardChannelSummary } from "./components/DashboardChannelSummary.jsx";
 
 const DATE_RANGE_OPTIONS = [
   { label: "All", value: "all" },
@@ -88,6 +89,8 @@ export function AdminDashboardPage() {
         isLoading={isLoading}
         isFetching={isFetching}
       />
+
+      <DashboardChannelSummary channels={metrics?.channels} isLoading={isLoading} />
 
       {/* ── Analytics Section: Two-Column Layout ── */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">

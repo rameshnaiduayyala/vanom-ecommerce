@@ -1,2 +1,17 @@
 User-agent: *
 Allow: /
+
+Disallow: /admin/
+Disallow: /b2b/
+Disallow: /account/
+Disallow: /cart
+Disallow: /checkout
+Disallow: /orders/
+Disallow: /wishlist
+Disallow: /login
+Disallow: /register
+Disallow: /forgot-password
+Disallow: /reset-password
+Disallow: /verify-email
+
+Sitemap: https://www.vanomshop.com/sitemap.xml

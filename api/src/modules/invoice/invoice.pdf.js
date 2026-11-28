@@ -8,7 +8,7 @@ import { env } from "../../config/env.js";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
-const DEFAULT_LOGO_PATH = path.resolve(__dirname, "../../assets/logo.png");
+const DEFAULT_LOGO_PATH = path.resolve(__dirname, "../../assets/invoicelogo.png");
 
 // ─── Executive Corporate Design System & Tokens ──────────────────────────────
 const T = {
@@ -383,6 +383,7 @@ export async function generateInvoicePdf(rawOrder, options = {}) {
   }
   if (!logoDrawn && fs.existsSync(DEFAULT_LOGO_PATH)) {
     try {
+      doc.save().rect(ML, y, logoWidth, logoHeight).fill(T.brandDark).restore();
       doc.image(DEFAULT_LOGO_PATH, ML, y, { fit: [logoWidth, logoHeight] });
       logoDrawn = true;
     } catch { }
