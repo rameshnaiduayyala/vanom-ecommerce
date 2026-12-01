@@ -478,8 +478,11 @@ export async function capturePayment(
       );
     }
 
-    // 4. Verify livemode in production
-    if (env.nodeEnv === "production" && !paymentIntent.livemode) {
+    // 4. Verify livemode in production. A temporary, explicit flag allows
+    // Stripe test payments on a production deployment while the store is
+    // being tested. It is disabled by default and must never be enabled for
+    // real customer payments.
+    if (env.nodeEnv === "production" && !env.allowTestPaymentsInProduction && !paymentIntent.livemode) {
       throw new AppError("Live payment verification failed: Test mode PaymentIntent in production", HTTP_STATUS.BAD_REQUEST, "TEST_MODE_IN_PRODUCTION");
     }
 
