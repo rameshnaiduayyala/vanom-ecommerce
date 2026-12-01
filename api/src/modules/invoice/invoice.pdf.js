@@ -10,7 +10,7 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 // The invoice logo is maintained in the frontend public assets and is available
 // to the API from the monorepo root at runtime.
-const DEFAULT_LOGO_PATH = path.resolve(__dirname, "../../../../frontend/public/invoicelogo-black.png");
+const DEFAULT_LOGO_PATH = path.resolve(__dirname, "../../../../frontend/public/invoicelogo-final.png");
 
 // ─── Executive Corporate Design System & Tokens ──────────────────────────────
 const T = {
