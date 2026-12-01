@@ -285,7 +285,7 @@ export function ProductGallery({
                       controls
                       autoPlay
                       playsInline
-                      className="w-full h-full max-h-[520px] object-cover"
+                      className="w-full h-full max-h-[520px] object-contain bg-white"
                     />
                   </div>
                 ) : (
@@ -305,14 +305,14 @@ export function ProductGallery({
                             <video
                               src={mediaUrl}
                               controls
-                              className="w-full h-full object-cover"
+                              className="w-full h-full object-contain bg-white"
                             />
                           </div>
                         ) : (
                           <img
                             src={mediaUrl}
                             alt={`${title} - view ${idx + 1}`}
-                            className="w-full h-full object-cover select-none pointer-events-none"
+                            className="w-full h-full object-contain bg-white select-none pointer-events-none"
                             loading={idx === 0 ? "eager" : "lazy"}
                             draggable={false}
                           />
