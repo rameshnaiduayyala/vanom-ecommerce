@@ -8,7 +8,9 @@ import { env } from "../../config/env.js";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
-const DEFAULT_LOGO_PATH = path.resolve(__dirname, "../../assets/invoicelogo.png");
+// The invoice logo is maintained in the frontend public assets and is available
+// to the API from the monorepo root at runtime.
+const DEFAULT_LOGO_PATH = path.resolve(__dirname, "../../../../frontend/public/invoicelogo.png");
 
 // ─── Executive Corporate Design System & Tokens ──────────────────────────────
 const T = {
@@ -95,7 +97,7 @@ export function normalizeInvoiceSnapshot(order, options = {}) {
   const issuedAt = options.issuedAt ? new Date(options.issuedAt) : (order?.createdAt ? new Date(order.createdAt) : new Date());
 
   // Payment Terms and Due Date resolution
-  const paymentMethod = order?.paymentMethod || (isB2B ? "DIRECT_CORPORATE_WIRE" : "STRIPE_CREDIT_CARD");
+  const paymentMethod = order?.paymentMethod || order?.metadata?.paymentMethod || (isB2B ? "DIRECT_CORPORATE_WIRE" : "STRIPE_CREDIT_CARD");
   const paymentTerms = order?.paymentTerms || (isB2B ? "NET_15" : "PREPAID");
 
   let dueDate;

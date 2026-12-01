@@ -1,5 +1,6 @@
 import React, { useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { useNavigate } from "react-router-dom";
 import { Api } from "@/services/api/api-client.js";
 import { formatPrice, formatDate } from "@/utils/formatters.js";
 import { ORDER_STATUSES } from "@/constants/countries.js";
@@ -28,7 +29,6 @@ import { exportOrdersToExcel } from "@/utils/excel.js";
 import { AdminOrderDetailsModal } from "../components/AdminOrderDetailsModal.jsx";
 import { Pagination } from "@/components/common/Pagination.jsx";
 import { useTablePagination } from "@/hooks/useTablePagination.js";
-import { ManualRetailOrderModal } from "./components/ManualRetailOrderModal.jsx";
 
 export function AdminRetailOrdersPage() {
   const [searchTerm, setSearchTerm] = useState("");
@@ -36,7 +36,7 @@ export function AdminRetailOrdersPage() {
   const [selectedOrder, setSelectedOrder] = useState(null);
   const [invoiceOrder, setInvoiceOrder] = useState(null);
   const [isExporting, setIsExporting] = useState(false);
-  const [isManualOrderOpen, setIsManualOrderOpen] = useState(false);
+  const navigate = useNavigate();
   const queryClient = useQueryClient();
 
   const {
@@ -164,7 +164,7 @@ export function AdminRetailOrdersPage() {
         <div className="flex items-center gap-3">
           <Button
             size="sm"
-            onClick={() => setIsManualOrderOpen(true)}
+            onClick={() => navigate("/admin/retail-orders/new")}
             className="gap-1.5 bg-emerald-700 text-white hover:bg-emerald-800"
           >
             <Plus className="h-3.5 w-3.5" />
@@ -418,10 +418,6 @@ export function AdminRetailOrdersPage() {
         onStatusChange={handleStatusChange}
       />
 
-      <ManualRetailOrderModal
-        isOpen={isManualOrderOpen}
-        onClose={() => setIsManualOrderOpen(false)}
-      />
     </div>
   );
 }

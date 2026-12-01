@@ -34,23 +34,28 @@ export async function getDashboardMetrics(timeRange = "30d") {
 
   const [
     productsCount,
-    ordersCount,
+    retailOrdersCount,
+    bulkOrdersCount,
     usersCount,
     companiesCount,
     pendingCompaniesCount,
-    todayOrdersCount,
+    retailTodayOrdersCount,
+    bulkTodayOrdersCount,
     todayUsersCount,
     todayOrdersList,
     ordersList,
+    bulkOrdersList,
     categoriesWithCount,
     topSellingOrderItems
   ] = await prisma.$transaction([
     prisma.product.count({ where: { isActive: true } }),
     prisma.order.count({ where: orderWhere }),
+    prisma.bulkOrder.count({ where: orderWhere }),
     prisma.user.count({ where: userWhere }),
     prisma.bulkBusiness.count({ where: { status: "APPROVED" } }),
     prisma.bulkBusiness.count({ where: { status: "PENDING" } }),
     prisma.order.count({ where: { createdAt: { gte: startOfToday } } }),
+    prisma.bulkOrder.count({ where: { createdAt: { gte: startOfToday } } }),
     prisma.user.count({ where: { createdAt: { gte: startOfToday } } }),
     prisma.order.findMany({
       where: { createdAt: { gte: startOfToday } },
@@ -63,6 +68,15 @@ export async function getDashboardMetrics(timeRange = "30d") {
       include: {
         user: { select: { firstName: true, lastName: true, email: true } },
         organization: { select: { name: true } },
+        items: { select: { quantity: true, total: true, productName: true } }
+      }
+    }),
+    prisma.bulkOrder.findMany({
+      where: orderWhere,
+      take: 50,
+      orderBy: { createdAt: "desc" },
+      include: {
+        business: { select: { businessName: true, businessEmail: true, contactPersonName: true } },
         items: { select: { quantity: true, total: true, productName: true } }
       }
     }),
@@ -84,31 +98,51 @@ export async function getDashboardMetrics(timeRange = "30d") {
     })
   ]);
 
-  const totalRevenue = ordersList.reduce((sum, o) => {
+  // Standard Order records are retail/B2C. Wholesale orders live in BulkOrder;
+  // organizationId is an inventory ownership field and must not be used as the channel flag.
+  const dashboardOrders = [
+    ...ordersList.map((o) => ({
+      ...o,
+      orderType: "B2C",
+      type: "B2C Retail",
+      isB2B: false,
+      customerName: `${o.user?.firstName || ""} ${o.user?.lastName || ""}`.trim() || o.user?.email || "Customer"
+    })),
+    ...bulkOrdersList.map((o) => ({
+      ...o,
+      orderType: "B2B",
+      type: "B2B Wholesale",
+      isB2B: true,
+      customerName: o.business?.businessName || o.business?.contactPersonName || "Wholesale Customer"
+    }))
+  ].sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
+
+  const totalRevenue = dashboardOrders.reduce((sum, o) => {
     return sum + Number(o.total || 0);
   }, 0);
 
-  const b2bOrders = ordersList.filter((o) => Boolean(o.organizationId));
-  const b2cOrders = ordersList.filter((o) => !o.organizationId);
+  const b2bOrders = dashboardOrders.filter((o) => o.orderType === "B2B");
+  const b2cOrders = dashboardOrders.filter((o) => o.orderType === "B2C");
   const b2bRevenue = b2bOrders.reduce((sum, o) => sum + Number(o.total || 0), 0);
   const b2cRevenue = b2cOrders.reduce((sum, o) => sum + Number(o.total || 0), 0);
 
-  const todayRevenue = todayOrdersList.reduce((sum, o) => {
+  const todayBulkOrdersList = bulkOrdersList.filter((o) => new Date(o.createdAt) >= startOfToday);
+  const todayRevenue = [...todayOrdersList, ...todayBulkOrdersList].reduce((sum, o) => {
     return sum + Number(o.total || 0);
   }, 0);
 
-  // Exact revenue series calculated directly from actual ordersList
+  // Revenue series uses the same normalized B2C/B2B order stream as the dashboard.
   let revenueSeries = [];
   if (timeRange === "today") {
     // Hourly buckets for today (00:00, 04:00, 08:00, 12:00, 16:00, 20:00)
     const hours = [0, 4, 8, 12, 16, 20];
     revenueSeries = hours.map((hr) => {
-      const bucketOrders = ordersList.filter((o) => {
+      const bucketOrders = dashboardOrders.filter((o) => {
         const h = new Date(o.createdAt).getHours();
         return h >= hr && h < hr + 4;
       });
       const rev = bucketOrders.reduce((sum, o) => sum + Number(o.total || 0), 0);
-      const b2bOrders = bucketOrders.filter((o) => Boolean(o.organizationId));
+      const b2bOrders = bucketOrders.filter((o) => o.orderType === "B2B");
       const b2bRev = b2bOrders.reduce((sum, o) => sum + Number(o.total || 0), 0);
       return {
         month: `${String(hr).padStart(2, "0")}:00`,
@@ -126,9 +160,9 @@ export async function getDashboardMetrics(timeRange = "30d") {
       return { label: days[d.getDay()], dateStr: d.toISOString().slice(0, 10) };
     });
     revenueSeries = lastNDays.map(({ label, dateStr }) => {
-      const dayOrders = ordersList.filter((o) => new Date(o.createdAt).toISOString().slice(0, 10) === dateStr);
+      const dayOrders = dashboardOrders.filter((o) => new Date(o.createdAt).toISOString().slice(0, 10) === dateStr);
       const rev = dayOrders.reduce((sum, o) => sum + Number(o.total || 0), 0);
-      const b2bRev = dayOrders.filter((o) => Boolean(o.organizationId)).reduce((sum, o) => sum + Number(o.total || 0), 0);
+      const b2bRev = dayOrders.filter((o) => o.orderType === "B2B").reduce((sum, o) => sum + Number(o.total || 0), 0);
       return {
         month: label,
         revenue: Math.round(rev * 100) / 100,
@@ -144,12 +178,12 @@ export async function getDashboardMetrics(timeRange = "30d") {
     revenueSeries = Array.from({ length: numWindows }, (_, wIdx) => {
       const windowStart = new Date(now.getTime() - (numWindows - wIdx) * windowDays * 24 * 60 * 60 * 1000);
       const windowEnd = new Date(now.getTime() - (numWindows - 1 - wIdx) * windowDays * 24 * 60 * 60 * 1000);
-      const windowOrders = ordersList.filter((o) => {
+      const windowOrders = dashboardOrders.filter((o) => {
         const t = new Date(o.createdAt).getTime();
         return t >= windowStart.getTime() && t < windowEnd.getTime();
       });
       const rev = windowOrders.reduce((sum, o) => sum + Number(o.total || 0), 0);
-      const b2bRev = windowOrders.filter((o) => Boolean(o.organizationId)).reduce((sum, o) => sum + Number(o.total || 0), 0);
+      const b2bRev = windowOrders.filter((o) => o.orderType === "B2B").reduce((sum, o) => sum + Number(o.total || 0), 0);
       return {
         month: timeRange === "15d" ? `Days ${wIdx * 5 + 1}-${(wIdx + 1) * 5}` : `Week ${wIdx + 1}`,
         revenue: Math.round(rev * 100) / 100,
@@ -169,12 +203,12 @@ export async function getDashboardMetrics(timeRange = "30d") {
       const targetMonthDate = new Date(currentYear, currentMonth - (count - 1 - i), 1);
       const mIdx = targetMonthDate.getMonth();
       const y = targetMonthDate.getFullYear();
-      const monthOrders = ordersList.filter((o) => {
+      const monthOrders = dashboardOrders.filter((o) => {
         const d = new Date(o.createdAt);
         return d.getMonth() === mIdx && d.getFullYear() === y;
       });
       const rev = monthOrders.reduce((sum, o) => sum + Number(o.total || 0), 0);
-      const b2bRev = monthOrders.filter((o) => Boolean(o.organizationId)).reduce((sum, o) => sum + Number(o.total || 0), 0);
+      const b2bRev = monthOrders.filter((o) => o.orderType === "B2B").reduce((sum, o) => sum + Number(o.total || 0), 0);
       return {
         month: count <= 6 ? `${months[mIdx]} ${String(y).slice(-2)}` : months[mIdx],
         revenue: Math.round(rev * 100) / 100,
@@ -223,16 +257,16 @@ export async function getDashboardMetrics(timeRange = "30d") {
   return {
     timeRange,
     totalRevenue,
-    totalOrders: ordersCount,
+    totalOrders: retailOrdersCount + bulkOrdersCount,
     channels: {
       b2b: {
         revenue: Math.round(b2bRevenue * 100) / 100,
-        orders: b2bOrders.length,
+        orders: bulkOrdersCount,
         averageOrderValue: b2bOrders.length ? Math.round((b2bRevenue / b2bOrders.length) * 100) / 100 : 0
       },
       b2c: {
         revenue: Math.round(b2cRevenue * 100) / 100,
-        orders: b2cOrders.length,
+        orders: retailOrdersCount,
         averageOrderValue: b2cOrders.length ? Math.round((b2cRevenue / b2cOrders.length) * 100) / 100 : 0
       }
     },
@@ -242,17 +276,19 @@ export async function getDashboardMetrics(timeRange = "30d") {
     activeCatalogItems: productsCount,
     today: {
       revenue: todayRevenue,
-      orders: todayOrdersCount,
+      orders: retailTodayOrdersCount + bulkTodayOrdersCount,
       newCustomers: todayUsersCount
     },
     revenueSeries,
     categoryDistribution,
     topProducts,
-    recentOrders: ordersList.slice(0, 10).map((o) => ({
+    recentOrders: dashboardOrders.slice(0, 10).map((o) => ({
       id: o.id,
-      orderNumber: o.id.slice(0, 8).toUpperCase(),
-      customerName: `${o.user?.firstName || ""} ${o.user?.lastName || ""}`.trim() || o.user?.email || "Customer",
-      type: o.organizationId ? "B2B Wholesale" : "B2C Retail",
+      orderNumber: o.orderNumber || o.id.slice(0, 8).toUpperCase(),
+      customerName: o.customerName,
+      type: o.type,
+      orderType: o.orderType,
+      isB2B: o.isB2B,
       total: Number(o.total || 0),
       currency: o.currencyCode || "USD",
       status: o.status,

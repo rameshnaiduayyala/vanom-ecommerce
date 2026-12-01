@@ -15,7 +15,15 @@ export async function getStore(autoCreateDefault = false) {
   if (!store && autoCreateDefault) {
     store = await prisma.storeSetting.create({
       data: {
-        storeName: "Vanom",
+        storeName: "Shombo LLC",
+        email: "info@vanomshop.com",
+        supportEmail: "info@vanomshop.com",
+        legalName: "Shombo LLC",
+        addressLine1: "23527 Park Side, Vlg Cir",
+        city: "Aldie",
+        state: "Virginia",
+        postalCode: "20105",
+        country: "United States",
         defaultCurrency: "USD"
       }
     });

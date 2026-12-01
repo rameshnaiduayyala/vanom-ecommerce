@@ -6,7 +6,7 @@ import { fileURLToPath } from "url";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
-const LOGO_PATH = path.resolve(__dirname, "../../assets/logo.png");
+const LOGO_PATH = path.resolve(__dirname, "../../../../frontend/public/invoicelogo.png");
 
 // ─── Executive Color Palette ────────────────────────────────────────────────
 const C = {
@@ -32,14 +32,14 @@ const C = {
 };
 
 const COMPANY_INFO = {
-  legalName: "VANOM Global Supply Chain & Commerce Ltd.",
-  brandName: "VANOM",
-  tagline: "Global Wholesale & Commercial Enterprise Commerce",
-  address: "100 World Trade Center Blvd, Suite 400, New York, NY 10007, USA",
-  phone: "+1 (800) 555-VANOM  •  +91 7989419864",
-  email: "corporate.billing@vanom-global.com",
-  website: "https://vanom-commerce.com",
-  taxIds: "EIN: 82-9384721  •  VAT: GB-984210984  •  GSTIN: 36AABCV9842K1Z5"
+  legalName: "Shombo LLC",
+  brandName: "Shombo LLC",
+  tagline: "",
+  address: "23527 Park Side, Vlg Cir, Aldie, Virginia 20105, United States",
+  phone: "N/A",
+  email: "info@vanomshop.com",
+  website: "",
+  taxIds: ""
 };
 
 function formatCurrency(amount, currencyCode = "USD") {
