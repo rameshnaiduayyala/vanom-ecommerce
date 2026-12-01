@@ -147,12 +147,18 @@ export function ProductSearchableDropdown({
 
       if (includeVariants && Array.isArray(prod.variants) && prod.variants.length > 0) {
         prod.variants.forEach((v) => {
+          const variantLabel =
+            v.name ||
+            (v.attributes && typeof v.attributes === "object"
+              ? Object.values(v.attributes).filter(Boolean).join(" / ")
+              : null) ||
+            (v.weight ? `${v.weight} ${v.weightUnit || "lb"}` : "Variant");
           result.push({
             id: v.id || `${prod.id}_${v.sku}`,
             value: v.id || `${prod.id}_${v.sku}`,
             productId: prod.id,
             variantId: v.id,
-            name: `${prod.name} - ${v.name || v.sku || "Variant"}`,
+            name: `${prod.name} - ${variantLabel}`,
             sku: v.sku || prod.sku || "",
             stock: v.stock !== undefined ? v.stock : prod.stock,
             price: v.price || prod.basePrice,
