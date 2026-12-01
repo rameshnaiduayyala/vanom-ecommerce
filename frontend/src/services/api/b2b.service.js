@@ -117,6 +117,10 @@ export const b2bService = {
     return apiClient.get("/admin/bulk/orders", { params });
   },
 
+  createAdminBulkOrder: async (payload) => {
+    return apiClient.post("/admin/bulk/orders", payload);
+  },
+
   getAdminBulkOrderById: async (id) => {
     return apiClient.get(`/admin/bulk/orders/${id}`);
   },

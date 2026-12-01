@@ -78,6 +78,15 @@ export async function listOrders(request, reply) {
   return sendPaged(reply, result, "Bulk orders fetched");
 }
 
+export async function createOrder(request, reply) {
+  const { businessId, ...input } = request.body || {};
+  if (!businessId) {
+    return reply.code(400).send({ statusCode: 400, code: "BUSINESS_REQUIRED", message: "Business is required" });
+  }
+  const data = await orderService.create(null, input, { businessId });
+  return sendSuccess(reply, { statusCode: HTTP_STATUS.CREATED, message: "Manual bulk order created", data });
+}
+
 export async function getOrder(request, reply) {
   const data = await service.getOrder(request.user.sub, request.params.id);
   return sendSuccess(reply, { message: "Bulk order fetched", data });

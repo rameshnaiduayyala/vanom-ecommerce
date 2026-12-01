@@ -52,6 +52,11 @@ const AdminBulkOrdersPage = lazy(() =>
     default: m.AdminBulkOrdersPage || m.default,
   }))
 );
+const AdminCreateBulkOrderPage = lazy(() =>
+  import("../../features/admin/pages/orders/AdminCreateBulkOrderPage.jsx").then((m) => ({
+    default: m.AdminCreateBulkOrderPage || m.default,
+  }))
+);
 const AdminQuotesPage = lazy(() =>
   import("../../features/admin/pages/quotes/AdminQuotesPage.jsx").then((m) => ({
     default: m.AdminQuotesPage || m.default,
@@ -169,6 +174,7 @@ export const adminRoutes = {
     { path: "retail-orders", element: <AdminRetailOrdersPage /> },
     { path: "retail-orders/new", element: <AdminCreateRetailOrderPage /> },
     { path: "bulk-orders", element: <AdminBulkOrdersPage /> },
+    { path: "bulk-orders/new", element: <AdminCreateBulkOrderPage /> },
     { path: "quotes", element: <AdminQuotesPage /> },
     { path: "payments", element: <AdminPaymentsPage /> },
     { path: "reports", element: <AdminProfitLossPage /> },

@@ -12,7 +12,7 @@ function generateOrderNumber() {
   return `BULK-${Date.now()}-${Math.floor(Math.random() * 1000)}`;
 }
 
-export async function create(userId, input) {
+export async function create(userId, input, options = {}) {
   // Validate and reject negative financial inputs upfront
   if (
     (input.shippingCharges !== undefined && Number(input.shippingCharges) < 0) ||
@@ -22,7 +22,12 @@ export async function create(userId, input) {
     fail("Financial values cannot be negative", "INVALID_FINANCIAL_INPUT", HTTP_STATUS.BAD_REQUEST);
   }
 
-  const business = await getBusinessForUser(userId, { approved: true });
+  const business = options.businessId
+    ? await prisma.bulkBusiness.findUnique({ where: { id: options.businessId } })
+    : await getBusinessForUser(userId, { approved: true });
+  if (!business || business.status !== "APPROVED" || business.isLocked) {
+    fail("Approved bulk business is required", "BULK_BUSINESS_UNAVAILABLE", HTTP_STATUS.BAD_REQUEST);
+  }
 
   // Resolve line items — from explicit input or from the business cart
   let orderItems = [];
@@ -107,11 +112,13 @@ export async function create(userId, input) {
           businessId: business.id,
           countryCode: input.countryCode.toUpperCase(),
           currencyCode: resolved[0].price.currencyCode,
+          status: input.paymentStatus === "PAID" ? "CONFIRMED" : "PENDING",
           subtotal,
           discount,
           shippingCharges,
           tax,
           total,
+          paymentStatus: input.paymentStatus || "PENDING",
           shippingAddress,
           items: {
             create: resolved.map((r) => {
