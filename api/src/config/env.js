@@ -2,6 +2,16 @@ import "dotenv/config";
 const nodeEnv = process.env.NODE_ENV || "development";
 const jwtSecret = process.env.JWT_SECRET || (nodeEnv === "production" ? "" : "development-secret");
 
+// Values copied from hosting dashboards sometimes contain escaped URL
+// characters (for example `https\\://...`). Keep secrets untouched, but
+// normalize URL/origin settings so local and deployed environments behave the
+// same way.
+const normalizeUrl = (value, fallback) => String(value || fallback).replace(/\\/g, "").trim();
+const requestedShippingProvider = String(process.env.SHIPPING_PROVIDER || "auto").toLowerCase().trim();
+const shippingProvider = ["auto", "shippo", "easypost"].includes(requestedShippingProvider)
+  ? requestedShippingProvider
+  : "auto";
+
 if (nodeEnv === "production") {
   if (!jwtSecret || jwtSecret === "development-secret" || jwtSecret.length < 32) {
     throw new Error(
@@ -20,9 +30,9 @@ export const env = {
   emailProvider: process.env.EMAIL_PROVIDER || "console",
   emailFrom: process.env.EMAIL_FROM,
   resendApiKey: process.env.RESEND_API_KEY,
-  appUrl: process.env.APP_URL || "http://localhost:3000",
-  clientUrl: process.env.CLIENT_URL || "http://localhost:5173",
-  allowedOrigins: (process.env.ALLOWED_ORIGINS || process.env.CLIENT_URL || "http://localhost:5173")
+  appUrl: normalizeUrl(process.env.APP_URL, "http://localhost:3000"),
+  clientUrl: normalizeUrl(process.env.CLIENT_URL, "http://localhost:5173"),
+  allowedOrigins: normalizeUrl(process.env.ALLOWED_ORIGINS || process.env.CLIENT_URL, "http://localhost:5173")
     .split(",")
     .map((o) => o.trim())
     .filter(Boolean),
@@ -39,7 +49,7 @@ export const env = {
   uploadProvider: process.env.UPLOAD_PROVIDER || "local",
   uploadDir: process.env.UPLOAD_DIR || "uploads",
   assetDir: process.env.ASSET_DIR || "assets",
-  assetPublicUrl: process.env.ASSET_PUBLIC_URL || `${process.env.APP_URL || "http://localhost:3000"}/assets`,
+  assetPublicUrl: normalizeUrl(process.env.ASSET_PUBLIC_URL, `${normalizeUrl(process.env.APP_URL, "http://localhost:3000")}/assets`),
   uploadMaxFileSize: Number(process.env.UPLOAD_MAX_FILE_SIZE) || 100 * 1024 * 1024,
   imageMaxWidth: Number(process.env.IMAGE_MAX_WIDTH) || 1920,
   imageMaxHeight: Number(process.env.IMAGE_MAX_HEIGHT) || 1920,
@@ -59,7 +69,7 @@ export const env = {
   shippoApiKey: process.env.SHIPPO_API_KEY || "",
   shippoWebhookSecret: process.env.SHIPPO_WEBHOOK_SECRET || "",
   // Shipping provider selection: shippo, easypost, or auto.
-  shippingProvider: (process.env.SHIPPING_PROVIDER || "auto").toLowerCase(),
+  shippingProvider,
   easyPostApiKey: process.env.EASYPOST_API_KEY || "",
   easyPostWebhookSecret: process.env.EASYPOST_WEBHOOK_SECRET || ""
 };

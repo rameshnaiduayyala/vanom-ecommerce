@@ -12,7 +12,13 @@ function getShippingProvider(providerHint = null) {
   if (providerHint === "shippo") return shippo;
   if (providerHint === "easypost") return easypost;
   if (env.shippingProvider === "shippo") return shippo;
-  if (env.shippingProvider === "easypost") return easypost;
+  if (env.shippingProvider === "easypost") {
+    // A local checkout should remain usable when only mock/Shippo settings
+    // are present. Production still uses EasyPost and fails loudly if its key
+    // is missing, so a bad deployment cannot create fake labels.
+    if (easypost.isLive() || env.nodeEnv === "production") return easypost;
+    return shippo;
+  }
   return easypost.isLive() ? easypost : shippo;
 }
 
