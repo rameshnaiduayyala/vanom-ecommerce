@@ -1,5 +1,51 @@
-import React, { useMemo } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import { CategoryProductSection } from "./CategoryProductSection.jsx";
+
+function DeferredCategoryProductSection({ category, fallbackProducts, pageSize }) {
+  const containerRef = useRef(null);
+  const [shouldRender, setShouldRender] = useState(false);
+
+  useEffect(() => {
+    const node = containerRef.current;
+    if (!node || shouldRender) return undefined;
+
+    if (!("IntersectionObserver" in window)) {
+      setShouldRender(true);
+      return undefined;
+    }
+
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) {
+          setShouldRender(true);
+          observer.disconnect();
+        }
+      },
+      { rootMargin: "700px 0px" }
+    );
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, [shouldRender]);
+
+  return (
+    <div
+      ref={containerRef}
+      style={{ contentVisibility: "auto", containIntrinsicSize: "480px" }}
+    >
+      {shouldRender ? (
+        <CategoryProductSection
+          category={category}
+          pageSize={pageSize}
+          fallbackProducts={fallbackProducts}
+          hideIfEmpty={false}
+          className="odd:bg-transparent even:bg-white/40"
+        />
+      ) : (
+        <div className="min-h-[360px]" aria-hidden="true" />
+      )}
+    </div>
+  );
+}
 
 /**
  * HomeCategoryProductSections — Displays categories and products ONE BY ONE.
@@ -58,7 +104,7 @@ export function HomeCategoryProductSections({
       className={`w-full flex flex-col empty:hidden ${className}`}
     >
       {displayCategories.map((cat, idx) => (
-        <CategoryProductSection
+        <DeferredCategoryProductSection
           key={cat.id || cat.slug || idx}
           category={cat}
           pageSize={pageSize}

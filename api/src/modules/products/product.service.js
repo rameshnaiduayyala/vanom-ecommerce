@@ -520,7 +520,18 @@ export async function getProductsDropdown(params = {}) {
           name: true,
           sku: true,
           stock: true,
-          costPrice: true
+            costPrice: true,
+            attributes: true,
+            weight: true,
+            weightUnit: true,
+            countries: {
+              select: {
+                price: true,
+                stock: true,
+                isAvailable: true,
+                country: { select: { code: true } }
+              }
+            }
         }
       }
     }
@@ -544,7 +555,16 @@ export async function getProductsDropdown(params = {}) {
       name: v.name || "",
       sku: v.sku || "",
       stock: v.stock ?? 0,
-      costPrice: v.costPrice != null ? Number(v.costPrice) : null
+      costPrice: v.costPrice != null ? Number(v.costPrice) : null,
+      attributes: v.attributes || null,
+      weight: v.weight != null ? Number(v.weight) : null,
+      weightUnit: v.weightUnit || null,
+      countries: (v.countries || []).map((country) => ({
+        countryCode: country.country?.code || null,
+        price: country.price != null ? Number(country.price) : null,
+        stock: country.stock ?? 0,
+        isAvailable: country.isAvailable !== false
+      }))
     }))
   }));
 }

@@ -102,7 +102,7 @@ export function AuthModal({ isOpen, onClose, onSuccess, initialRole = "B2C" }) {
         {/* Modal Header */}
         <div className="p-6 pb-4 border-b border-border/80 bg-gradient-to-b from-[#F0FDF4] to-white">
           <div className="flex items-center gap-3">
-            <img src="/logo.png" alt="Vanom" className="h-8 w-auto object-contain" />
+            <img src="/logo.webp" alt="Vanom" className="h-8 w-auto object-contain" />
             <div>
               <h2 className="text-lg font-bold text-text-primary">
                 {isSignUp ? "Create Your Vanom Account" : "Sign In to Complete Order"}

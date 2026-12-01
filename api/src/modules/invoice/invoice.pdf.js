@@ -10,7 +10,7 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 // The invoice logo is maintained in the frontend public assets and is available
 // to the API from the monorepo root at runtime.
-const DEFAULT_LOGO_PATH = path.resolve(__dirname, "../../../../frontend/public/invoicelogo.png");
+const DEFAULT_LOGO_PATH = path.resolve(__dirname, "../../../../frontend/public/invoicelogo-final.png");
 
 // ─── Executive Corporate Design System & Tokens ──────────────────────────────
 const T = {
@@ -385,7 +385,6 @@ export async function generateInvoicePdf(rawOrder, options = {}) {
   }
   if (!logoDrawn && fs.existsSync(DEFAULT_LOGO_PATH)) {
     try {
-      doc.save().rect(ML, y, logoWidth, logoHeight).fill(T.brandDark).restore();
       doc.image(DEFAULT_LOGO_PATH, ML, y, { fit: [logoWidth, logoHeight] });
       logoDrawn = true;
     } catch { }

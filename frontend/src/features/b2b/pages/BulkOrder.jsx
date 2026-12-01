@@ -504,11 +504,11 @@ export function BulkOrder() {
 
   /* ─── JSX ─── */
   return (
-    <div className="min-h-screen">
-      <div className="max-w-screen-xl mx-auto space-y-4">
+    <div className="min-h-screen min-w-0">
+      <div className="mx-auto max-w-screen-xl min-w-0 space-y-4 sm:space-y-5">
         {/* Page Header */}
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-          <div>
+        <div className="flex min-w-0 flex-col justify-between gap-3 sm:flex-row sm:items-center sm:gap-4">
+          <div className="min-w-0">
             <div className="flex items-center gap-2 mb-1">
               <span className="text-[10px] font-bold uppercase tracking-widest text-emerald-700">
                 B2B Wholesale
@@ -519,18 +519,18 @@ export function BulkOrder() {
                 {currencyCode}
               </span>
             </div>
-            <h1 className="text-2xl font-black text-slate-900 tracking-tight flex items-center gap-2.5">
+            <h1 className="flex min-w-0 items-center gap-2 text-xl font-black tracking-tight text-slate-900 sm:gap-2.5 sm:text-2xl">
               <FileSpreadsheet className="w-6 h-6 text-emerald-600 shrink-0" />
               Bulk Purchase Order
             </h1>
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="flex w-full flex-wrap items-center gap-2 sm:w-auto sm:flex-nowrap">
             <B2BCurrencyPicker />
             <button
               type="button"
               onClick={() => refetch()}
-              className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-600 px-3 py-2 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 transition-colors cursor-pointer"
+              className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-2.5 py-2 text-xs font-semibold text-slate-600 transition-colors hover:bg-slate-50 sm:px-3"
             >
               <RefreshCw className="w-3.5 h-3.5" />
               Refresh
@@ -538,7 +538,7 @@ export function BulkOrder() {
             <button
               type="button"
               onClick={handleExportCSV}
-              className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-700 px-3 py-2 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 transition-colors cursor-pointer"
+              className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-2.5 py-2 text-xs font-semibold text-slate-700 transition-colors hover:bg-slate-50 sm:px-3"
             >
               <Download className="w-3.5 h-3.5" />
               Export CSV
@@ -547,9 +547,9 @@ export function BulkOrder() {
         </div>
 
         {/* Order Table Card */}
-        <div className="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+        <div className="min-w-0 overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
           {/* Table Toolbar */}
-          <div className="border-b border-slate-100 px-5 py-3 flex items-center justify-between">
+          <div className="flex items-center justify-between gap-3 border-b border-slate-100 px-4 py-3 sm:px-5">
             <div className="flex items-center gap-2">
               <SlidersHorizontal className="w-3.5 h-3.5 text-slate-400" />
               <span className="text-xs font-bold text-slate-700 uppercase tracking-widest">
@@ -562,7 +562,7 @@ export function BulkOrder() {
               )}
             </div>
             {rows.length > 0 && (
-              <div className="flex items-center gap-3">
+              <div className="flex items-center gap-2 sm:gap-3">
                 <span className="text-[10px] text-slate-400 font-mono">
                   {totalUnits.toLocaleString()} units ·{" "}
                   {formatPrice(totalSubtotal, currencyCode, currencySymbol)}
@@ -587,8 +587,8 @@ export function BulkOrder() {
             )}
           </div>
 
-          <div className="overflow-x-auto">
-            <table className="w-full text-sm">
+          <div className="w-full overflow-x-auto">
+            <table className="w-full min-w-[760px] text-sm">
               <thead>
                 <tr className="text-[10px] font-bold uppercase tracking-widest text-slate-400 border-b border-slate-100">
                   <th className="text-left px-5 py-3 font-bold">Product</th>
@@ -1116,7 +1116,7 @@ export function BulkOrder() {
           {/* Footer: Notes + Summary */}
           <div className="border-t border-slate-100">
             {/* Notes */}
-            <div className="px-5 py-4 grid grid-cols-1 md:grid-cols-2 gap-4 border-b border-slate-100">
+            <div className="grid grid-cols-1 gap-3 border-b border-slate-100 px-4 py-4 sm:grid-cols-2 sm:gap-4 sm:px-5">
               <div>
                 <label className="block text-[10px] font-bold uppercase tracking-widest text-slate-400 mb-1.5">
                   PO Reference / Tracking #
@@ -1142,8 +1142,8 @@ export function BulkOrder() {
             </div>
 
             {/* Summary Bar */}
-            <div className="px-5 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-              <div className="flex items-center gap-5 text-xs">
+            <div className="flex flex-col justify-between gap-4 px-4 py-4 sm:flex-row sm:items-center sm:px-5">
+              <div className="flex flex-wrap items-center gap-3 text-xs sm:gap-5">
                 <div>
                   <span className="text-slate-400">Lines</span>
                   <span className="ml-1.5 font-bold text-slate-800">
@@ -1166,7 +1166,7 @@ export function BulkOrder() {
                 </div>
               </div>
 
-              <div className="flex items-center gap-4">
+              <div className="flex items-center justify-between gap-3 sm:gap-4">
                 <div className="text-right">
                   <div className="text-[10px] font-bold uppercase tracking-widest text-slate-400">
                     Subtotal

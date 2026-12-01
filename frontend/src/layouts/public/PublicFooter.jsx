@@ -24,7 +24,7 @@ export function PublicFooter() {
   const storeDescription =
     store?.description ||
     "Founded with a mission to bring conscious wellness and natural living directly to your doorstep. We partner exclusively with certified ethical makers and artisanal cultivators across India to deliver non-toxic, eco-friendly lifestyle products worldwide.";
-  const logoUrl = store?.logoUrl || "/logo.png";
+  const logoUrl = store?.logoUrl || "/logo.webp";
   const legalName = store?.legalName || storeName || VANOM_COMPANY_DETAILS.legalName;
 
   const socialLinks = [

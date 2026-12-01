@@ -1,7 +1,7 @@
 import * as controller from "../controllers/admin.controller.js";
 import { idParams, pageQuery } from "../schema.js";
 import { rejectBusinessBody, updateBusinessBody } from "../schemas/business.schema.js";
-import { updateOrderStatusBody } from "../schemas/order.schema.js";
+import { orderBody, updateOrderStatusBody } from "../schemas/order.schema.js";
 import { adminGuard } from "../lib/guards.js";
 
 export async function adminRoutes(fastify) {
@@ -53,6 +53,11 @@ export async function adminRoutes(fastify) {
   }, controller.lockBusiness);
 
   // ─── Order Management ───────────────────────────────────────────────────────
+  fastify.post("/admin/bulk/orders", {
+    preHandler: adminGuard,
+    schema: { body: orderBody }
+  }, controller.createOrder);
+
   fastify.get("/admin/bulk/orders", {
     preHandler: adminGuard,
     schema: { querystring: pageQuery }

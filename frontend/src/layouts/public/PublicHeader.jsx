@@ -391,7 +391,7 @@ export function PublicHeader() {
             {/* Logo on Medium/Desktop screens */}
             <Link to={ROUTES.HOME} className="hidden lg:flex items-center py-1">
               <img
-                src="/logo.png"
+                src="/logo.webp"
                 alt="Vanom"
                 className="h-8 sm:h-9 lg:h-11 w-auto object-contain hover:scale-102 transition-transform duration-200"
               />
@@ -403,7 +403,7 @@ export function PublicHeader() {
             to={ROUTES.HOME}
             className="lg:hidden absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 flex items-center pointer-events-auto z-0"
           >
-            <img src="/logo.png" alt="Vanom" className="h-8 sm:h-9 w-auto object-contain" />
+            <img src="/logo.webp" alt="Vanom" className="h-8 sm:h-9 w-auto object-contain" />
           </Link>
 
           {/* Center Search with Integrated Dynamic Category Dropdown */}
@@ -852,7 +852,7 @@ export function PublicHeader() {
           <div className="fixed inset-y-0 left-0 w-[85%] max-w-[340px] bg-white shadow-2xl flex flex-col z-50 animate-in slide-in-from-left duration-200">
             {/* Header */}
             <div className="p-4 border-b border-gray-200 flex items-center justify-between bg-[#F7F2DF]">
-              <img src="/logo.png" alt="Vanom" className="h-8 w-auto object-contain" />
+              <img src="/logo.webp" alt="Vanom" className="h-8 w-auto object-contain" />
               <button
                 onClick={() => setMobileMenuOpen(false)}
                 className="w-8 h-8 rounded-lg bg-white border border-gray-200 flex items-center justify-center text-gray-500 cursor-pointer"

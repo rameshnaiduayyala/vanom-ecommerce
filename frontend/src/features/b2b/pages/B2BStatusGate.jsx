@@ -15,7 +15,7 @@ import {
   FileText,
   AlertCircle,
 } from "lucide-react";
-import vanomLogo from "../../../assets/logo.png";
+import vanomLogo from "../../../assets/logo.webp";
 
 export function B2BStatusGate({ status }) {
   const navigate = useNavigate();

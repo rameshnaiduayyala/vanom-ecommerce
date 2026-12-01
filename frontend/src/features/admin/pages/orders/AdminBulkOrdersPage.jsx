@@ -1,5 +1,6 @@
 import React, { useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { useNavigate } from "react-router-dom";
 import { Api } from "@/services/api/api-client.js";
 import { formatPrice, formatDate } from "@/utils/formatters.js";
 import { Badge } from "@/components/ui/Badge.jsx";
@@ -20,6 +21,7 @@ import {
   Printer,
   FileText,
   FileSpreadsheet,
+  Plus,
 } from "lucide-react";
 import { openDirectInvoicePdf } from "@/utils/invoice.js";
 import { exportOrdersToExcel } from "@/utils/excel.js";
@@ -27,6 +29,7 @@ import { Pagination } from "@/components/common/Pagination.jsx";
 import { useTablePagination } from "@/hooks/useTablePagination.js";
 
 export function AdminBulkOrdersPage() {
+  const navigate = useNavigate();
   const [searchTerm, setSearchTerm] = useState("");
   const [statusFilter, setStatusFilter] = useState("ALL");
   const [selectedBulkOrder, setSelectedBulkOrder] = useState(null);
@@ -165,7 +168,16 @@ export function AdminBulkOrdersPage() {
           </div>
         </div>
 
-        <div className="flex items-center gap-3">
+        <div className="flex flex-wrap items-center gap-2 sm:gap-3">
+          <Button
+            variant="primary"
+            size="sm"
+            icon={Plus}
+            onClick={() => navigate("/admin/bulk-orders/new")}
+            className="bg-emerald-700 hover:bg-emerald-800"
+          >
+            Create Bulk Order
+          </Button>
           <Button
             variant="outline"
             size="sm"
