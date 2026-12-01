@@ -23,6 +23,7 @@ import {
   FileText,
   FileSpreadsheet,
   Plus,
+  ExternalLink,
 } from "lucide-react";
 import { openDirectInvoicePdf } from "@/utils/invoice.js";
 import { exportOrdersToExcel } from "@/utils/excel.js";
@@ -272,7 +273,8 @@ export function AdminRetailOrdersPage() {
 
       {/* Retail Orders Table */}
       <div className="rounded-2xl bg-white border border-slate-200/80 overflow-hidden text-xs shadow-xs">
-        <table className="w-full text-left">
+        <div className="overflow-x-auto">
+        <table className="w-full min-w-[980px] text-left">
           <thead className="bg-slate-50 text-slate-500 text-[11px] uppercase font-bold border-b border-slate-200">
             <tr>
               <th className="p-4">Order Number</th>
@@ -281,13 +283,14 @@ export function AdminRetailOrdersPage() {
               <th className="p-4">Items</th>
               <th className="p-4">Total Amount</th>
               <th className="p-4">Current Status</th>
+              <th className="p-4">Shipment</th>
               <th className="p-4 text-right">Update Status / Details</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-slate-100">
             {isLoading ? (
               <tr>
-                <td colSpan={7} className="p-8 text-center text-slate-500">
+                <td colSpan={8} className="p-8 text-center text-slate-500">
                   <RefreshCw className="w-5 h-5 animate-spin mx-auto mb-2 text-emerald-600" />
                   Loading consumer retail orders...
                 </td>
@@ -300,6 +303,7 @@ export function AdminRetailOrdersPage() {
                   o.shippingAddress?.name ||
                   "Consumer Customer";
                 const itemCount = o.items?.length || 1;
+                const shipment = [...(o.shipments || [])].sort((a, b) => new Date(b.createdAt || 0) - new Date(a.createdAt || 0))[0] || null;
 
                 return (
                     <tr
@@ -349,6 +353,15 @@ export function AdminRetailOrdersPage() {
                           {o.status || "PENDING_PAYMENT"}
                         </Badge>
                       </td>
+                      <td className="p-4" onClick={(e) => e.stopPropagation()}>
+                        {shipment ? (
+                          <div className="flex min-w-[150px] flex-col items-start gap-1">
+                            <span className="text-[10px] font-bold uppercase tracking-wide text-emerald-700">{shipment.status || "LABEL_CREATED"}</span>
+                            {shipment.trackingNumber ? <a href={shipment.trackingUrl || `https://www.google.com/search?q=${encodeURIComponent(shipment.trackingNumber)}`} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 font-mono text-[11px] font-bold text-slate-700 hover:text-emerald-700 hover:underline"><Truck className="h-3 w-3" /> {shipment.trackingNumber}<ExternalLink className="h-3 w-3" /></a> : <span className="text-[11px] text-slate-400">Tracking pending</span>}
+                            {shipment.labelUrl ? <a href={shipment.labelUrl} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 text-[11px] font-semibold text-blue-700 hover:underline"><FileText className="h-3 w-3" /> Shipping label</a> : <span className="text-[11px] text-slate-400">Label unavailable</span>}
+                          </div>
+                        ) : <span className="text-[11px] text-slate-400">No shipment label</span>}
+                      </td>
                       <td className="p-4 text-right" onClick={(e) => e.stopPropagation()}>
                         <div className="flex items-center justify-end gap-2">
                           <select
@@ -395,7 +408,7 @@ export function AdminRetailOrdersPage() {
                 })
               ) : (
                 <tr>
-                  <td colSpan={7} className="p-12 text-center text-slate-400">
+                  <td colSpan={8} className="p-12 text-center text-slate-400">
                     <ShoppingCart className="w-8 h-8 mx-auto mb-2 text-slate-300" />
                     <p className="font-semibold text-slate-600">No retail orders found</p>
                     <p className="text-[11px] text-slate-400">
@@ -406,6 +419,7 @@ export function AdminRetailOrdersPage() {
               )}
             </tbody>
           </table>
+        </div>
         </div>
 
       <Pagination {...paginationProps} itemName="retail orders" />
