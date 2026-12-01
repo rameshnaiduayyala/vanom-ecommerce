@@ -199,13 +199,14 @@ export async function getTracking(request, reply) {
 }
 
 export async function handleWebhook(request, reply) {
-  const signature = request.headers["x-shippo-signature"] || request.headers["shippo-signature-sha256"] || null;
+  const signature = request.headers["x-hmac-signature"] || request.headers["x-easypost-hmac-signature"] || request.headers["x-shippo-signature"] || request.headers["shippo-signature-sha256"] || null;
   const rawBody = request.rawBody || null;
 
-  const result = await shippingService.processShippoWebhook({
+  const result = await shippingService.processShippingWebhook({
     payload: request.body,
     signature,
-    rawBody
+    rawBody,
+    providerHint: request.url.includes("/easypost/") ? "easypost" : "shippo"
   });
 
   return reply.status(HTTP_STATUS.OK).send(result);
