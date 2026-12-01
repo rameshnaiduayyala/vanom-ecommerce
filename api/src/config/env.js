@@ -66,6 +66,8 @@ export const env = {
   stripeSecretKey: process.env.STRIPE_SECRET_KEY,
   stripeWebhookSecret: process.env.STRIPE_WEBHOOK_SECRET,
   stripePublishableKey: process.env.STRIPE_PUBLISHABLE_KEY || process.env.VITE_STRIPE_PUBLISHABLE_KEY,
+  // Temporary staging switch. Keep disabled for real production payments.
+  allowTestPaymentsInProduction: process.env.ALLOW_TEST_PAYMENTS_IN_PRODUCTION === "true",
   shippoApiKey: process.env.SHIPPO_API_KEY || "",
   shippoWebhookSecret: process.env.SHIPPO_WEBHOOK_SECRET || "",
   // Shipping provider selection: shippo, easypost, or auto.
