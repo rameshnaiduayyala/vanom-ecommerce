@@ -395,14 +395,6 @@ export async function generateInvoicePdf(rawOrder, options = {}) {
 
   // Company details below logo
   let compY = y + logoHeight + 4;
-  doc.fontSize(8.5).font("Helvetica-Bold").fillColor(T.inkHead).text(invoice.company.legalName, ML, compY, { width: 310, lineBreak: false });
-  compY += 12;
-
-  if (invoice.company.tagline) {
-    doc.fontSize(6.8).font("Helvetica-Oblique").fillColor(T.inkMuted).text(invoice.company.tagline, ML, compY, { width: 310, lineBreak: false });
-    compY += 10;
-  }
-
   doc.fontSize(6.8).font("Helvetica").fillColor(T.inkBody).text(invoice.company.address, ML, compY, { width: 310, lineBreak: false });
   compY += 10;
 
