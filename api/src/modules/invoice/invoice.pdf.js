@@ -97,7 +97,7 @@ export function normalizeInvoiceSnapshot(order, options = {}) {
   const issuedAt = options.issuedAt ? new Date(options.issuedAt) : (order?.createdAt ? new Date(order.createdAt) : new Date());
 
   // Payment Terms and Due Date resolution
-  const paymentMethod = order?.paymentMethod || (isB2B ? "DIRECT_CORPORATE_WIRE" : "STRIPE_CREDIT_CARD");
+  const paymentMethod = order?.paymentMethod || order?.metadata?.paymentMethod || (isB2B ? "DIRECT_CORPORATE_WIRE" : "STRIPE_CREDIT_CARD");
   const paymentTerms = order?.paymentTerms || (isB2B ? "NET_15" : "PREPAID");
 
   let dueDate;

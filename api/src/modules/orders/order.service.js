@@ -101,7 +101,10 @@ export async function createOrder(userId, {
   shippingCharges = 0,
   tax = 0,
     discount = 0,
-    ignoreCart = false
+  ignoreCart = false,
+  paymentStatus = null,
+  paymentMethod = null,
+  metadata = null
 }) {
   if (!shippingAddress) {
     throw new AppError(MESSAGES.SHIPPING_ADDRESS_REQUIRED, HTTP_STATUS.BAD_REQUEST, "SHIPPING_ADDRESS_REQUIRED");
@@ -287,6 +290,11 @@ export async function createOrder(userId, {
         shippingCharges: numShipping,
         tax: numTax,
         total,
+        metadata: {
+          ...(metadata && typeof metadata === "object" ? metadata : {}),
+          ...(paymentStatus ? { paymentStatus: String(paymentStatus).toUpperCase() } : {}),
+          ...(paymentMethod ? { paymentMethod: String(paymentMethod).toUpperCase() } : {})
+        },
         items: { create: items },
         addresses: {
           create: [addressData(shippingAddress, "SHIPPING"), addressData(billing, "BILLING")]
@@ -308,6 +316,11 @@ export async function createOrder(userId, {
       await tx.cartItem.deleteMany({ where: { cartId: cart.id } });
     }
     return order;
+  }, {
+    // Manual orders validate products, calculate prices, create line items,
+    // and reserve inventory in one atomic transaction.
+    maxWait: 10000,
+    timeout: 30000
   });
 
   try {
