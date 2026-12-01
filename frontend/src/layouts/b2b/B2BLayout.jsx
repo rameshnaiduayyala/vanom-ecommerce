@@ -6,7 +6,7 @@ import { B2BStatusGate } from "@/features/b2b/pages/B2BStatusGate.jsx";
 import { B2B_NAV_CONFIG } from "@/constants/b2bNav.js";
 import { BRAND_COLORS } from "@/constants/colors.js";
 import { ROUTES } from "@/constants/routes.js";
-import vanomLogo from "@/assets/logo.png";
+import vanomLogo from "@/assets/logo.webp";
 import { B2BHeader } from "./B2BHeader.jsx";
 import { B2BSidebarFooter } from "./B2BSidebarFooter.jsx";
 import { PageLoader } from "@/components/common/PageLoader.jsx";

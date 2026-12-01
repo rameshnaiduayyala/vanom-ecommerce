@@ -16,7 +16,7 @@ export function AuthHeader({ title, subtitle, badgeText }) {
           {/* Subtle Ambient Halo behind Logo */}
           <div className="absolute -inset-2 bg-emerald-400/20 blur-lg rounded-full pointer-events-none group-hover:bg-emerald-400/30 transition-colors" />
           <img
-            src="/logo.png"
+            src="/logo.webp"
             alt="Vanom"
             className="relative h-11 sm:h-12 w-auto object-contain mx-auto drop-shadow-md"
           />

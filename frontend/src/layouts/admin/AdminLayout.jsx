@@ -6,7 +6,7 @@ import { ROUTES } from "../../constants/routes.js";
 import { BRAND_COLORS } from "../../constants/colors.js";
 import { ADMIN_NAV_CONFIG } from "../../constants/adminNav.js";
 import { EnterpriseSidebar } from "../../components/common/EnterpriseSidebar.jsx";
-import vanomLogo from "../../assets/logo.png";
+import vanomLogo from "../../assets/logo.webp";
 import { AdminTopbar } from "./AdminTopbar.jsx";
 import { PageLoader } from "../../components/common/PageLoader.jsx";
 

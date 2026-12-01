@@ -65,6 +65,7 @@ export function HeroBanner({ banners = [] }) {
               alt="Hero banner"
               className="block w-full h-auto"
               loading={idx === 0 ? "eager" : "lazy"}
+              fetchPriority={idx === 0 ? "high" : "auto"}
               decoding="async"
             />
           </Link>

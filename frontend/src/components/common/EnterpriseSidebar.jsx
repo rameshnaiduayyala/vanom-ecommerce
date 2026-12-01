@@ -2,7 +2,7 @@ import React, { useState, useEffect } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { ChevronDown, Circle, X } from "lucide-react";
 import { BRAND_COLORS } from "../../constants/colors.js";
-import defaultLogo from "@/assets/logo.png";
+import defaultLogo from "@/assets/logo.webp";
 
 /**
  * EnterpriseSidebar

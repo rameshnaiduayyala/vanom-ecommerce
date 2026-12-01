@@ -35,7 +35,7 @@ export function BusinessPendingApprovalPage() {
       {/* Top minimal header */}
       <header className="px-6 py-5 border-b border-[#E3EBE6] bg-white/80 backdrop-blur-md sticky top-0 z-20 flex items-center justify-between">
         <Link to={ROUTES.HOME} className="flex items-center gap-2">
-          <img src="/logo.png" alt="Vanom" className="h-9 w-auto object-contain" />
+          <img src="/logo.webp" alt="Vanom" className="h-9 w-auto object-contain" />
         </Link>
         <div className="flex items-center gap-3 text-xs font-semibold text-[#5E7D67]">
           <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-50 text-amber-700 border border-amber-200">

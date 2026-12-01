@@ -215,6 +215,7 @@ export function UserVideoReelsSection() {
                     <img
                       src={story.videoThumbnail}
                       alt={story.title}
+                      loading="lazy"
                       className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500 opacity-90"
                     />
 
@@ -226,6 +227,7 @@ export function UserVideoReelsSection() {
                         <img
                           src={story.authorAvatar}
                           alt={story.authorName}
+                          loading="lazy"
                           className="w-5 h-5 rounded-full object-cover border border-white"
                         />
                         <span className="truncate max-w-[120px]">{story.authorName}</span>
@@ -257,6 +259,7 @@ export function UserVideoReelsSection() {
                       <img
                         src={story.product.image}
                         alt={story.product.name}
+                        loading="lazy"
                         className="w-12 h-12 sm:w-13 sm:h-13 rounded-xl object-cover border border-[#ebdcb0] shrink-0 bg-white p-0.5 shadow-2xs"
                       />
                       <div className="min-w-0 flex-1">
