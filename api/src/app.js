@@ -15,7 +15,9 @@ export async function buildApp() {
     connectionTimeout: 15 * 60 * 1000,
     keepAliveTimeout: 10 * 60 * 1000,
     requestTimeout: 15 * 60 * 1000,
-    bodyLimit: 150 * 1024 * 1024,
+    // Keep ordinary JSON requests small; upload routes override this with the
+    // configured multipart file limit.
+    bodyLimit: 10 * 1024 * 1024,
     routerOptions: {
       maxParamLength: 500
     },
@@ -53,6 +55,8 @@ export async function buildApp() {
     reply.header("X-Content-Type-Options", "nosniff");
     reply.header("X-Frame-Options", "DENY");
     reply.header("Referrer-Policy", "strict-origin-when-cross-origin");
+    reply.header("Permissions-Policy", "camera=(), microphone=(), geolocation=()");
+    reply.header("X-Permitted-Cross-Domain-Policies", "none");
     if (env.nodeEnv === "production") {
       reply.header("Strict-Transport-Security", "max-age=31536000; includeSubDomains");
     }
