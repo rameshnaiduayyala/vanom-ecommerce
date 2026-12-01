@@ -177,16 +177,17 @@ async function main() {
 
   await prisma.storeSetting.create({
     data: {
-      storeName: "Vanom Organics",
-      invoicePrefix: "VANOM",
+      storeName: "Shombo LLC",
+      invoicePrefix: "INV",
       defaultCurrency: "USD",
-      supportEmail: "support@vanom.com",
-      legalName: "Vanom Global Enterprise LLC",
-      addressLine1: "1200 Logistics Blvd, Suite 100",
-      city: "Dallas",
-      state: "TX",
-      postalCode: "75261",
-      country: "USA"
+      email: "info@vanomshop.com",
+      supportEmail: "info@vanomshop.com",
+      legalName: "Shombo LLC",
+      addressLine1: "23527 Park Side, Vlg Cir",
+      city: "Aldie",
+      state: "Virginia",
+      postalCode: "20105",
+      country: "United States"
     }
   });
 
