@@ -57,5 +57,9 @@ export const env = {
   stripeWebhookSecret: process.env.STRIPE_WEBHOOK_SECRET,
   stripePublishableKey: process.env.STRIPE_PUBLISHABLE_KEY || process.env.VITE_STRIPE_PUBLISHABLE_KEY,
   shippoApiKey: process.env.SHIPPO_API_KEY || "",
-  shippoWebhookSecret: process.env.SHIPPO_WEBHOOK_SECRET || ""
+  shippoWebhookSecret: process.env.SHIPPO_WEBHOOK_SECRET || "",
+  // Shipping provider selection: shippo, easypost, or auto.
+  shippingProvider: (process.env.SHIPPING_PROVIDER || "auto").toLowerCase(),
+  easyPostApiKey: process.env.EASYPOST_API_KEY || "",
+  easyPostWebhookSecret: process.env.EASYPOST_WEBHOOK_SECRET || ""
 };

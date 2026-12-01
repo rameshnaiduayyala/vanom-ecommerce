@@ -28,7 +28,7 @@ export async function registerRateLimit(fastify) {
     const path = request.url.split("?", 1)[0];
 
     // Explicitly bypass automated provider webhooks from rate limiting
-    if (path.endsWith("/payments/webhook") || path.endsWith("/shipping/shippo/webhook")) {
+    if (path.endsWith("/payments/webhook") || path.endsWith("/shipping/shippo/webhook") || path.endsWith("/shipping/easypost/webhook")) {
       return;
     }
 

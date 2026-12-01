@@ -114,6 +114,7 @@ export async function shippingRoutes(fastify) {
 
   // ── 8. Shippo Webhook Receiver (Idempotent) ───────────────────────────────
   fastify.post("/shipping/shippo/webhook", controller.handleWebhook);
+  fastify.post("/shipping/easypost/webhook", controller.handleWebhook);
 
   // ── 9. Admin List All Shipments ───────────────────────────────────────────
   fastify.get("/shipping/admin/shipments", {

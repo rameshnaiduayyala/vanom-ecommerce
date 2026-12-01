@@ -4,8 +4,17 @@ import { AppError } from "../../common/errors/app-error.js";
 import { HTTP_STATUS } from "../../constants/http-status.js";
 import { env } from "../../config/env.js";
 import * as shippo from "./shippo.service.js";
+import * as easypost from "./easypost.service.js";
 import { getOrCreateDefaultWarehouse } from "../inventory/warehouse.service.js";
 import { uploadFile } from "../../common/utils/file-upload.js";
+
+function getShippingProvider(providerHint = null) {
+  if (providerHint === "shippo") return shippo;
+  if (providerHint === "easypost") return easypost;
+  if (env.shippingProvider === "shippo") return shippo;
+  if (env.shippingProvider === "easypost") return easypost;
+  return easypost.isLive() ? easypost : shippo;
+}
 
 /**
  * ─── 1. PARCEL GENERATION FROM ITEMS ──────────────────────────────────────
@@ -213,7 +222,7 @@ export async function resolveOriginWarehouse(organizationId, warehouseId = null,
  * Validates shipping address using Shippo address verification API.
  */
 export async function validateShippingAddress(addressData) {
-  return shippo.validateAddress(addressData);
+  return getShippingProvider().validateAddress(addressData);
 }
 
 /**
@@ -273,8 +282,9 @@ export async function getShippingRates({
 
   let rawRates = [];
   let shippoShipmentId = null;
+  const shippingProvider = getShippingProvider();
   try {
-    const rateResult = await shippo.getShippingRates({
+    const rateResult = await shippingProvider.getShippingRates({
       addressFrom,
       addressTo,
       parcels
@@ -282,7 +292,7 @@ export async function getShippingRates({
     rawRates = rateResult.rates || [];
     shippoShipmentId = rateResult.shipmentId || null;
   } catch (err) {
-    console.warn("[Shippo] Live rate API notice:", err.message);
+    console.warn(`[${shippingProvider.providerName}] Live rate API notice:`, err.message);
   }
 
   // If Shippo returned no rates for international routes without direct carriers (e.g. India), provide reliable carrier options
@@ -435,31 +445,41 @@ export async function createShipmentForOrder({
   // In test mode, Shippo rate IDs expire quickly and real label purchase against test
   // addresses causes carrier validation errors ("Address not found").
   // Only attempt real label purchase in live production mode with a valid API key.
-  const isLiveShippoMode = (() => {
-    const key = env.shippoApiKey || "";
-    return key.startsWith("shippo_live_") && key.length > 20;
-  })();
+  const shippingProvider = getShippingProvider();
+  const isLiveShippingMode = shippingProvider === easypost
+    ? easypost.isLive()
+    : (() => {
+        const key = env.shippoApiKey || "";
+        return key.startsWith("shippo_live_") && key.length > 20;
+      })();
 
-  if (effectiveRateId && !effectiveRateId.startsWith("manual") && !effectiveRateId.startsWith("rate_standard") && !effectiveRateId.startsWith("rate_priority") && isLiveShippoMode) {
+  if (effectiveRateId && !effectiveRateId.startsWith("manual") && !effectiveRateId.startsWith("rate_standard") && !effectiveRateId.startsWith("rate_priority") && isLiveShippingMode) {
     try {
-      transactionResult = await shippo.createTransaction({
+      transactionResult = await shippingProvider.createTransaction({
         rateId: effectiveRateId,
         metadata: { orderId: order.id, orderNumber: `ORD-${order.id.slice(0, 8).toUpperCase()}` }
       });
       // If Shippo returned an error status, discard and fall through to mock
       if (transactionResult && transactionResult.status === "ERROR") {
         const errMsg = transactionResult.messages?.map(m => m?.text || m)?.join(", ") || "Carrier rejected label";
-        console.warn("[Shippo] Label purchase carrier error, using mock:", errMsg);
+      console.warn(`[${shippingProvider.providerName}] Label purchase carrier error, using mock:`, errMsg);
         transactionResult = null;
       }
     } catch (err) {
-      console.warn("[Shippo] Label purchase error, falling back to mock:", err.message);
+      console.warn(`[${shippingProvider.providerName}] Label purchase error, falling back to mock:`, err.message);
       transactionResult = null;
     }
   }
 
   // Fallback transaction data if in mock/test mode
   if (!transactionResult) {
+    if (env.nodeEnv === "production") {
+      throw new AppError(
+        `${shippingProvider.providerName} label purchase failed; shipment was not created`,
+        HTTP_STATUS.BAD_GATEWAY,
+        "SHIPPING_PROVIDER_ERROR"
+      );
+    }
     const mockCarrier = carrier || order.shippingCarrier || "USPS";
     const mockTracking = mockCarrier === "UPS" 
       ? `1Z99999999${Math.floor(10000000 + Math.random() * 90000000)}`
@@ -470,7 +490,7 @@ export async function createShipmentForOrder({
       status: "SUCCESS",
       trackingNumber: mockTracking,
       trackingUrl: `https://tools.usps.com/go/TrackConfirmAction?tLabels=${mockTracking}`,
-      labelUrl: "https://shippo-delivery-east.s3.amazonaws.com/mock-shipping-label.pdf"
+      labelUrl: null
     };
   }
 
@@ -494,7 +514,7 @@ export async function createShipmentForOrder({
         if (uploaded.url) finalLabelUrl = uploaded.url;
       }
     } catch (s3Err) {
-      console.warn("[Shippo] S3 label backup failed; using direct Shippo URL:", s3Err.message);
+      console.warn(`[${shippingProvider.providerName}] S3 label backup failed; using direct provider URL:`, s3Err.message);
     }
   }
 
@@ -579,9 +599,9 @@ export async function getShipmentTracking({ trackingNumber, orderId = null, carr
   let liveTracking = null;
   if (effectiveTracking) {
     try {
-      liveTracking = await shippo.getTracking(effectiveCarrier, effectiveTracking);
+      liveTracking = await getShippingProvider().getTracking(effectiveCarrier, effectiveTracking);
     } catch (err) {
-      console.warn("[Shippo] Live tracking query notice:", err.message);
+      console.warn(`[${getShippingProvider().providerName}] Live tracking query notice:`, err.message);
     }
   }
 
@@ -606,25 +626,29 @@ export async function getShipmentTracking({ trackingNumber, orderId = null, carr
  * Processes tracking and transaction events.
  * Updates Shipment & Order fulfillment status without modifying payment.
  */
-export async function processShippoWebhook({ payload, signature, rawBody }) {
-  if (env.nodeEnv === "production" && (!env.shippoWebhookSecret || env.shippoWebhookSecret === "shippo_whsec_placeholder")) {
-    throw new AppError("Shippo webhook secret is not configured in production", HTTP_STATUS.INTERNAL_SERVER_ERROR, "CONFIG_ERROR");
+export async function processShippingWebhook({ payload, signature, rawBody, providerHint = null }) {
+  const shippingProvider = getShippingProvider(providerHint);
+  const secret = shippingProvider === easypost ? env.easyPostWebhookSecret : env.shippoWebhookSecret;
+  if (env.nodeEnv === "production" && (!secret || secret.includes("placeholder"))) {
+    throw new AppError(`${shippingProvider.providerName} webhook secret is not configured in production`, HTTP_STATUS.INTERNAL_SERVER_ERROR, "CONFIG_ERROR");
   }
 
   if (!signature) {
-    throw new AppError("Missing Shippo webhook signature header", HTTP_STATUS.BAD_REQUEST, "MISSING_SIGNATURE");
+    throw new AppError(`Missing ${shippingProvider.providerName} webhook signature header`, HTTP_STATUS.BAD_REQUEST, "MISSING_SIGNATURE");
   }
   if (!rawBody || (Buffer.isBuffer(rawBody) && rawBody.length === 0)) {
     throw new AppError("Missing raw body for Shippo webhook verification", HTTP_STATUS.BAD_REQUEST, "MISSING_RAW_BODY");
   }
 
-  const isAuthentic = shippo.verifyShippoWebhook(rawBody, signature);
+  const isAuthentic = shippingProvider === easypost
+    ? easypost.verifyWebhook(rawBody, signature)
+    : shippo.verifyShippoWebhook(rawBody, signature);
   if (!isAuthentic) {
-    throw new AppError("Invalid Shippo webhook signature", HTTP_STATUS.BAD_REQUEST, "INVALID_WEBHOOK_SIGNATURE");
+    throw new AppError(`Invalid ${shippingProvider.providerName} webhook signature`, HTTP_STATUS.BAD_REQUEST, "INVALID_WEBHOOK_SIGNATURE");
   }
 
-  const eventType = payload?.event || payload?.type || "unknown";
-  const eventData = payload?.data || payload;
+  const eventType = payload?.event || payload?.type || payload?.description || "unknown";
+  const eventData = payload?.data || payload?.result?.object || payload;
   const eventId = payload?.id || payload?.object_id || `${eventType}_${Date.now()}`;
 
   // 2. Idempotency Check: Avoid processing the same event twice
@@ -636,7 +660,7 @@ export async function processShippoWebhook({ payload, signature, rawBody }) {
   }
 
   // 3. Extract Tracking Details
-  const trackingNumber = eventData?.tracking_number || eventData?.tracking_status?.tracking_number;
+  const trackingNumber = eventData?.tracking_number || eventData?.tracking_code || eventData?.tracking_status?.tracking_number;
   const carrier = eventData?.carrier || eventData?.tracking_status?.carrier;
   const shippoStatus = (eventData?.tracking_status?.status || eventData?.status || "").toUpperCase();
 
