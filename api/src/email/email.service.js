@@ -365,6 +365,8 @@ export async function sendPaymentStatusEmail({
 export async function sendWeeklyStockReportEmail({
   to,
   report,
+  excelBuffer = null,
+  excelFilename = "vanom-weekly-report.xlsx",
   csvBuffer = null,
   csvFilename = "vanom-stock-report.csv",
 }) {
@@ -372,18 +374,23 @@ export async function sendWeeklyStockReportEmail({
 
   const outCount = report?.summary?.outOfStockCount ?? 0;
   const lowCount = report?.summary?.lowStockCount ?? 0;
-  const subject = `Weekly Stock Report (${report?.reportDate || "Friday"}) — ${outCount} Out, ${lowCount} Low`;
+  const subject = `Weekly Stock & Operations Report (${report?.reportDate || "Friday"}) — ${outCount} Out, ${lowCount} Low`;
   const inventoryUrl = `${(env.clientUrl || "http://localhost:5173").replace(/\/$/, "")}/admin/inventory`;
 
-  const attachments = csvBuffer
-    ? [
-        {
-          filename: csvFilename,
-          content: csvBuffer,
-          contentType: "text/csv; charset=utf-8",
-        },
-      ]
-    : [];
+  const attachments = [];
+  if (excelBuffer) {
+    attachments.push({
+      filename: excelFilename,
+      content: excelBuffer,
+      contentType: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+    });
+  } else if (csvBuffer) {
+    attachments.push({
+      filename: csvFilename,
+      content: csvBuffer,
+      contentType: "text/csv; charset=utf-8",
+    });
+  }
 
   return sendEmail({
     to,

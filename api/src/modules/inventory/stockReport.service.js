@@ -9,23 +9,56 @@ function escapeCsvCell(value) {
   return str;
 }
 
+function formatDate(value) {
+  if (!value) return "";
+  try {
+    return new Date(value).toISOString().replace("T", " ").slice(0, 19);
+  } catch {
+    return String(value);
+  }
+}
+
 /**
- * Pure report builder for the weekly stock report.
- * Has zero email or scheduling concerns so it can be reused by
- * email jobs, HTTP exports, Slack/WhatsApp alerts, or CLI scripts.
+ * Pure report builder for the weekly operations & stock report.
+ * Includes: Inventory summary, warehouse breakdown, All Products,
+ * Out of Stock, Low Stock, Orders (Retail + Bulk), and Deliveries/Shipments.
  *
  * @param {string} organizationId
- * @returns {Promise<object>} Structured stock report
+ * @returns {Promise<object>} Structured report
  */
 export async function buildWeeklyStockReport(organizationId) {
-  const [summary, inventoryPage, organization] = await Promise.all([
-    getInventorySummary(organizationId),
-    listInventory(organizationId, { page: 1, limit: 500 }),
-    prisma.organization.findUnique({
-      where: { id: organizationId },
-      select: { id: true, name: true },
-    }),
-  ]);
+  const [summary, inventoryPage, organization, retailOrders, bulkOrders, shipments] =
+    await Promise.all([
+      getInventorySummary(organizationId),
+      listInventory(organizationId, { page: 1, limit: 500 }),
+      prisma.organization.findUnique({
+        where: { id: organizationId },
+        select: { id: true, name: true },
+      }),
+      prisma.order.findMany({
+        where: { OR: [{ organizationId }, { organizationId: null }] },
+        orderBy: { createdAt: "desc" },
+        take: 500,
+        include: {
+          user: { select: { firstName: true, lastName: true, email: true } },
+        },
+      }),
+      prisma.bulkOrder.findMany({
+        orderBy: { createdAt: "desc" },
+        take: 500,
+        include: {
+          business: { select: { businessName: true, businessEmail: true } },
+        },
+      }),
+      prisma.shipment.findMany({
+        where: { organizationId },
+        orderBy: { createdAt: "desc" },
+        take: 500,
+        include: {
+          warehouse: { select: { name: true, code: true } },
+        },
+      }),
+    ]);
 
   const items = inventoryPage?.items || [];
   const warehouseMap = new Map();
@@ -44,9 +77,10 @@ export async function buildWeeklyStockReport(organizationId) {
     const reserved = Number(inv.reservedQuantity || 0);
     const available = Number(inv.availableQuantity ?? Math.max(0, quantity - reserved));
     const reorderLevel = Number(inv.reorderLevel ?? 10);
-    const status = inv.status || (available <= 0 ? "OUT_OF_STOCK" : available <= reorderLevel ? "LOW_STOCK" : "IN_STOCK");
+    const status =
+      inv.status ||
+      (available <= 0 ? "OUT_OF_STOCK" : available <= reorderLevel ? "LOW_STOCK" : "IN_STOCK");
 
-    // Warehouse aggregation
     if (!warehouseMap.has(warehouseId)) {
       warehouseMap.set(warehouseId, {
         warehouseId,
@@ -91,9 +125,10 @@ export async function buildWeeklyStockReport(organizationId) {
     }
   }
 
-  // Sort critical lists for readability
   outOfStockItems.sort((a, b) => a.displayName.localeCompare(b.displayName));
-  lowStockItems.sort((a, b) => a.available - b.available || a.displayName.localeCompare(b.displayName));
+  lowStockItems.sort(
+    (a, b) => a.available - b.available || a.displayName.localeCompare(b.displayName)
+  );
   const warehouses = Array.from(warehouseMap.values()).sort((a, b) =>
     a.warehouseName.localeCompare(b.warehouseName)
   );
@@ -101,14 +136,13 @@ export async function buildWeeklyStockReport(organizationId) {
   const allItems = items.map((inv) => {
     const product = inv.product || inv.variant?.product || null;
     const productName = product?.name || inv.sku || "Unnamed Product";
-    const variantName = inv.variant?.name || null;
     const quantity = Number(inv.quantity || 0);
     const reserved = Number(inv.reservedQuantity || 0);
     const available = Number(inv.availableQuantity ?? Math.max(0, quantity - reserved));
     const reorderLevel = Number(inv.reorderLevel ?? 10);
     return {
       productName,
-      variantName: variantName || "",
+      variantName: inv.variant?.name || "",
       sku: inv.variant?.sku || product?.sku || inv.sku || "N/A",
       category: product?.category?.name || "General",
       warehouseName: inv.warehouse?.name || inv.warehouse?.code || "Warehouse",
@@ -119,6 +153,59 @@ export async function buildWeeklyStockReport(organizationId) {
       status: inv.status || "IN_STOCK",
     };
   });
+
+  // Normalize Orders (Retail B2C + Bulk B2B)
+  const normalizedRetailOrders = (retailOrders || []).map((o) => {
+    const customerName = [o.user?.firstName, o.user?.lastName].filter(Boolean).join(" ") || "Customer";
+    return {
+      channel: "B2C Retail",
+      orderRef: o.id,
+      customerName,
+      customerEmail: o.user?.email || "",
+      status: o.status,
+      currencyCode: o.currencyCode || "USD",
+      subtotal: Number(o.subtotal || 0),
+      discount: Number(o.discount || 0),
+      shippingCharges: Number(o.shippingCharges || 0),
+      tax: Number(o.tax || 0),
+      total: Number(o.total || 0),
+      createdAt: formatDate(o.createdAt),
+    };
+  });
+
+  const normalizedBulkOrders = (bulkOrders || []).map((o) => ({
+    channel: "B2B Bulk",
+    orderRef: o.orderNumber || o.id,
+    customerName: o.business?.businessName || "Business Customer",
+    customerEmail: o.business?.businessEmail || "",
+    status: o.status,
+    currencyCode: o.currencyCode || "USD",
+    subtotal: Number(o.subtotal || 0),
+    discount: Number(o.discount || 0),
+    shippingCharges: Number(o.shippingCharges || 0),
+    tax: Number(o.tax || 0),
+    total: Number(o.total || 0),
+    createdAt: formatDate(o.createdAt),
+  }));
+
+  const orders = [...normalizedRetailOrders, ...normalizedBulkOrders].sort((a, b) =>
+    String(b.createdAt).localeCompare(String(a.createdAt))
+  );
+
+  // Normalize Deliveries / Shipments
+  const deliveries = (shipments || []).map((s) => ({
+    id: s.id,
+    orderId: s.orderId,
+    warehouseName: s.warehouse?.name || s.warehouse?.code || "Warehouse",
+    carrier: s.carrier || "",
+    service: s.service || s.serviceLevel || "",
+    trackingNumber: s.trackingNumber || "",
+    status: s.status,
+    shippingCost: Number(s.shippingCost || 0),
+    currency: s.currency || "USD",
+    createdAt: formatDate(s.createdAt),
+    updatedAt: formatDate(s.updatedAt),
+  }));
 
   const now = new Date();
   return {
@@ -139,20 +226,22 @@ export async function buildWeeklyStockReport(organizationId) {
       outOfStockCount: outOfStockItems.length,
       lowStockCount: lowStockItems.length,
       warehouseCount: Number(summary?.warehouseCount ?? warehouses.length),
+      retailOrdersCount: normalizedRetailOrders.length,
+      bulkOrdersCount: normalizedBulkOrders.length,
+      totalOrdersCount: orders.length,
+      deliveriesCount: deliveries.length,
     },
     warehouses,
     outOfStockItems,
     lowStockItems,
     allItems,
+    orders,
+    deliveries,
   };
 }
 
 /**
- * Converts a structured stock report into a UTF-8 CSV Buffer
- * suitable for Excel / Google Sheets attachment.
- *
- * @param {object} report
- * @returns {Buffer}
+ * Converts a structured stock report into a UTF-8 CSV Buffer.
  */
 export function buildStockReportCsv(report) {
   const headers = [
