@@ -1,5 +1,6 @@
 import React, { lazy, Suspense } from "react";
 import { Package, Layers, Sparkles, Tag, Boxes, FileText, Warehouse } from "lucide-react";
+import { CategoryTreeSelect } from "./CategoryTreeSelect.jsx";
 
 const TiptapEditor = lazy(() =>
   import("@/components/common/TiptapEditor.jsx").then((m) => ({
@@ -69,35 +70,12 @@ export function BasicInfoCard({ formData, setFormData, categories = [], brands =
           <label className="block text-xs font-bold text-slate-700">
             Category <span className="text-rose-500">*</span>
           </label>
-          <select
+          <CategoryTreeSelect
+            categories={categories}
             value={formData.category_id}
-            onChange={(e) => setFormData({ ...formData, category_id: e.target.value })}
-            className="w-full px-3 py-2 text-xs sm:text-sm bg-slate-50/50 border border-slate-200 rounded-xl focus:outline-none focus:border-[#358B5B] focus:bg-white cursor-pointer text-slate-800 font-medium"
-          >
-            {categories.length > 0 ? (
-              categories.map((c) => {
-                if (Array.isArray(c.children) && c.children.length > 0) {
-                  return (
-                    <optgroup key={c.id} label={`📁 ${c.name}`}>
-                      <option value={c.id}>{c.name} (All / General)</option>
-                      {c.children.map((sub) => (
-                        <option key={sub.id} value={sub.id}>
-                          ↳ {sub.name}
-                        </option>
-                      ))}
-                    </optgroup>
-                  );
-                }
-                return (
-                  <option key={c.id} value={c.id}>
-                    {c.parentName ? `${c.parentName} → ${c.name}` : c.name}
-                  </option>
-                );
-              })
-            ) : (
-              <option value="">No categories available</option>
-            )}
-          </select>
+            onChange={(nextId) => setFormData({ ...formData, category_id: nextId })}
+            placeholder={categories.length > 0 ? "Select category..." : "No categories available"}
+          />
         </div>
 
         <div className="space-y-1.5">
