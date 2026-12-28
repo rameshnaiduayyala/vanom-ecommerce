@@ -103,7 +103,7 @@ export function AdminStoreSettingsPage() {
       toast.success(
         "Stock Report Sent",
         sentCount
-          ? `Weekly stock report sent to ${sentCount} recipient(s) with CSV attachment.`
+          ? `Weekly stock report sent to ${sentCount} recipient(s) with Excel (.xlsx) attachment.`
           : "Weekly stock report email has been dispatched."
       );
     } catch (error) {
@@ -756,7 +756,7 @@ export function AdminStoreSettingsPage() {
                   Weekly Friday Stock Report Email
                 </h2>
                 <p className="text-xs text-slate-500 mt-0.5">
-                  Automatically sends every Friday (9:00 AM) with warehouse breakdown &amp; CSV attachment. Trigger manually anytime to test or send immediately.
+                  Automatically sends every Friday (9:00 AM) with warehouse breakdown &amp; complete Excel (.xlsx) workbook (Products, Out of Stock, Low Stock, Orders, Deliveries). Trigger manually anytime to test or send immediately.
                 </p>
               </div>
               <Badge variant="success" size="sm">

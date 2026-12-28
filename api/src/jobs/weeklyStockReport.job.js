@@ -1,7 +1,8 @@
 import cron from "node-cron";
 import { prisma } from "../config/prisma.js";
 import { env } from "../config/env.js";
-import { buildWeeklyStockReport, buildStockReportCsv } from "../modules/inventory/stockReport.service.js";
+import { buildWeeklyStockReport } from "../modules/inventory/stockReport.service.js";
+import { buildStockReportExcel } from "../modules/inventory/stockReport.excel.js";
 import { sendWeeklyStockReportEmail } from "../email/email.service.js";
 
 let scheduledTask = null;
@@ -63,15 +64,15 @@ export async function runWeeklyStockReportJob({ organizationId = null, overrideR
     }
 
     const report = await buildWeeklyStockReport(org.id);
-    const csvBuffer = buildStockReportCsv(report);
+    const excelBuffer = await buildStockReportExcel(report);
     const dateStamp = new Date().toISOString().slice(0, 10);
-    const csvFilename = `vanom-stock-report-${dateStamp}.csv`;
+    const excelFilename = `vanom-weekly-report-${dateStamp}.xlsx`;
 
     await sendWeeklyStockReportEmail({
       to: recipients,
       report,
-      csvBuffer,
-      csvFilename,
+      excelBuffer,
+      excelFilename,
     });
 
     results.push({
