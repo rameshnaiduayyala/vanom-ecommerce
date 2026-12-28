@@ -910,7 +910,6 @@ export async function listInventory(organizationId, {
     ...(warehouseId ? { warehouseId } : {}),
     ...(productId ? { productId } : {}),
     ...(variantId ? { variantId } : {}),
-    ...(outOfStock ? { quantity: { lte: 0 } } : {}),
     AND: andClauses
   };
 
@@ -976,16 +975,19 @@ export async function listInventory(organizationId, {
     };
   });
 
-  const finalItems = lowStock
-    ? items.filter((i) => i.status === "LOW_STOCK" || i.status === "OUT_OF_STOCK")
-    : items;
+  let finalItems = items;
+  if (outOfStock) {
+    finalItems = items.filter((i) => i.status === "OUT_OF_STOCK");
+  } else if (lowStock) {
+    finalItems = items.filter((i) => i.status === "LOW_STOCK" || i.status === "OUT_OF_STOCK");
+  }
 
   return {
     items: finalItems,
-    total,
+    total: outOfStock || lowStock ? finalItems.length : total,
     page: Number(page),
     limit: Number(limit),
-    totalPages: Math.ceil(total / take)
+    totalPages: Math.ceil((outOfStock || lowStock ? finalItems.length : total) / take)
   };
 }
 
@@ -1015,11 +1017,11 @@ export async function getInventoryById(organizationId, id) {
 }
 
 export async function getLowStockItems(organizationId) {
-  return listInventory(organizationId, { lowStock: true, limit: 100 });
+  return listInventory(organizationId, { lowStock: true, limit: 500 });
 }
 
 export async function getOutOfStockItems(organizationId) {
-  return listInventory(organizationId, { outOfStock: true, limit: 100 });
+  return listInventory(organizationId, { outOfStock: true, limit: 500 });
 }
 
 export async function getInventorySummary(organizationId) {

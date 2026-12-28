@@ -38,8 +38,8 @@ export function DashboardCategoryChart({
             Distribution across active departments
           </p>
         </div>
-        <div className="w-8 h-8 rounded-xl bg-emerald-50 text-[#006B3C] flex items-center justify-center shrink-0">
-          <Layers className="w-4 h-4" />
+        <div className="w-10 h-10 rounded-xl bg-emerald-50 text-[#006B3C] flex items-center justify-center shrink-0">
+          <Layers className="w-5 h-5" strokeWidth={1.85} />
         </div>
       </div>
 

@@ -54,7 +54,7 @@ function KpiCardSkeleton() {
       {/* Top Row: Title & Icon */}
       <div className="flex items-center justify-between gap-2">
         <div className="h-3.5 bg-slate-200 rounded w-24" />
-        <div className="w-9 h-9 rounded-xl bg-slate-100" />
+        <div className="w-11 h-11 rounded-xl bg-slate-100" />
       </div>
 
       {/* Middle Row: Large Value & Mini Sparkline placeholder */}
@@ -102,7 +102,7 @@ function KpiCard({
           {title}
         </span>
         <div
-          className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0 ${iconBg} ${iconColor} border border-black/5 shadow-2xs`}
+          className={`w-11 h-11 rounded-xl flex items-center justify-center shrink-0 ${iconBg} ${iconColor} border border-black/5 shadow-2xs`}
         >
           {icon}
         </div>
@@ -138,9 +138,9 @@ function KpiCard({
               }`}
             >
               {isPositive ? (
-                <TrendingUp className="w-3 h-3 shrink-0" />
+                <TrendingUp className="w-3.5 h-3.5 shrink-0" />
               ) : (
-                <TrendingDown className="w-3 h-3 shrink-0" />
+                <TrendingDown className="w-3.5 h-3.5 shrink-0" />
               )}
               {isPositive ? "+" : ""}
               {percentageChange.toFixed(1)}%
@@ -164,7 +164,7 @@ function KpiCard({
             className="inline-flex items-center gap-0.5 text-[11px] font-bold text-[#006B3C] hover:text-emerald-800 transition-colors shrink-0"
           >
             <span>{actionText}</span>
-            <ArrowRight className="w-3 h-3" />
+            <ArrowRight className="w-3.5 h-3.5" />
           </Link>
         )}
       </div>
@@ -247,7 +247,7 @@ export function DashboardKpiCards({ metrics, productsCount, isLoading, isFetchin
       {/* 1. Total Revenue */}
       <KpiCard
         title="Total Revenue"
-        icon={<DollarSign className="w-5 h-5" />}
+        icon={<DollarSign className="w-[22px] h-[22px]" strokeWidth={1.85} />}
         iconBg="bg-emerald-50"
         iconColor="text-[#00875A]"
         value={totalRevenueFormatted}
@@ -266,7 +266,7 @@ export function DashboardKpiCards({ metrics, productsCount, isLoading, isFetchin
       {/* 2. Total Orders */}
       <KpiCard
         title="Total Orders"
-        icon={<ShoppingBag className="w-5 h-5" />}
+        icon={<ShoppingBag className="w-[22px] h-[22px]" strokeWidth={1.85} />}
         iconBg="bg-blue-50"
         iconColor="text-blue-600"
         value={Number(totalOrdersCount).toLocaleString()}
@@ -285,7 +285,7 @@ export function DashboardKpiCards({ metrics, productsCount, isLoading, isFetchin
       {/* 3. Active Buyers */}
       <KpiCard
         title="Active Buyers"
-        icon={<Users className="w-5 h-5" />}
+        icon={<Users className="w-[22px] h-[22px]" strokeWidth={1.85} />}
         iconBg="bg-indigo-50"
         iconColor="text-indigo-600"
         value={activeBuyersCount}
@@ -301,7 +301,7 @@ export function DashboardKpiCards({ metrics, productsCount, isLoading, isFetchin
       {/* 4. B2B Companies */}
       <KpiCard
         title="B2B Companies"
-        icon={<Building2 className="w-5 h-5" />}
+        icon={<Building2 className="w-[22px] h-[22px]" strokeWidth={1.85} />}
         iconBg="bg-purple-50"
         iconColor="text-purple-600"
         value={b2bCompaniesCount}
@@ -323,7 +323,7 @@ export function DashboardKpiCards({ metrics, productsCount, isLoading, isFetchin
       {/* 5. Catalog Items */}
       <KpiCard
         title="Catalog Items"
-        icon={<Package className="w-5 h-5" />}
+        icon={<Package className="w-[22px] h-[22px]" strokeWidth={1.85} />}
         iconBg="bg-amber-50"
         iconColor="text-amber-600"
         value={catalogCount}

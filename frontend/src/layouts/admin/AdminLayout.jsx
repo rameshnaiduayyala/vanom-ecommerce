@@ -1,7 +1,9 @@
-import React, { useState, Suspense } from "react";
+import React, { useState, useEffect, useRef, Suspense } from "react";
 import { Outlet } from "react-router-dom";
+import { useQuery } from "@tanstack/react-query";
 import { Store } from "lucide-react";
 import { useAuthStore } from "../../stores/auth.store.js";
+import { Api } from "../../services/api/api-client.js";
 import { ROUTES } from "../../constants/routes.js";
 import { BRAND_COLORS } from "../../constants/colors.js";
 import { ADMIN_NAV_CONFIG } from "../../constants/adminNav.js";
@@ -9,13 +11,42 @@ import { EnterpriseSidebar } from "../../components/common/EnterpriseSidebar.jsx
 import vanomLogo from "../../assets/logo.webp";
 import { AdminTopbar } from "./AdminTopbar.jsx";
 import { PageLoader } from "../../components/common/PageLoader.jsx";
+import { StockAlertModal } from "../../features/admin/components/StockAlertModal.jsx";
 
 
 export function AdminLayout() {
   const [collapsed, setCollapsed] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
+  const [stockAlertOpen, setStockAlertOpen] = useState(false);
+  const [stockAlertTab, setStockAlertTab] = useState("out_of_stock");
+  const hasAutoShownStockAlert = useRef(false);
   const { user } = useAuthStore();
+
+  // Global per-warehouse stock alert stats across entire Admin Panel
+  const { data: inventorySummary } = useQuery({
+    queryKey: ["admin-inventory-summary"],
+    queryFn: () => Api.admin.getInventorySummary(),
+    staleTime: 30000,
+    refetchInterval: 60000,
+  });
+
+  const outOfStockCount = Number(inventorySummary?.outOfStockCount ?? 0);
+  const lowStockCount = Number(inventorySummary?.lowStockCount ?? 0);
+
+  // Auto-show Stock Alert popup once per page load when alerts exist
+  useEffect(() => {
+    if (hasAutoShownStockAlert.current) return;
+    if (outOfStockCount <= 0 && lowStockCount <= 0) return;
+    hasAutoShownStockAlert.current = true;
+    setStockAlertTab(outOfStockCount > 0 ? "out_of_stock" : "low_stock");
+    setStockAlertOpen(true);
+  }, [outOfStockCount, lowStockCount]);
+
+  const handleOpenStockAlert = (tab = "out_of_stock") => {
+    setStockAlertTab(tab);
+    setStockAlertOpen(true);
+  };
 
   const userPermissions = user?.permissions || [];
   const userRoles = user?.roles || (user?.role ? [user.role] : ["SUPER_ADMIN"]);
@@ -97,6 +128,9 @@ export function AdminLayout() {
           }}
           searchQuery={searchQuery}
           onSearchChange={setSearchQuery}
+          outOfStockCount={outOfStockCount}
+          lowStockCount={lowStockCount}
+          onOpenStockAlert={handleOpenStockAlert}
         />
 
         {/* Dynamic Page Content */}
@@ -106,6 +140,15 @@ export function AdminLayout() {
           </Suspense>
         </main>
       </div>
+
+      {/* Global Stock Alert Popup (Out of Stock & Low Stock) */}
+      <StockAlertModal
+        isOpen={stockAlertOpen}
+        onClose={() => setStockAlertOpen(false)}
+        initialTab={stockAlertTab}
+        outOfStockCount={outOfStockCount}
+        lowStockCount={lowStockCount}
+      />
     </div>
   );
 }

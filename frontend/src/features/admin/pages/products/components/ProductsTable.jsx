@@ -147,6 +147,9 @@ export function ProductsTable({
                     : p.image ||
                     "https://images.unsplash.com/photo-1586201375761-83865001e31c?auto=format&fit=crop&w=400&q=80";
 
+                const isOutOfStockRow = !isDeleted && totalStock <= 0;
+                const isLowStockRow = !isDeleted && totalStock > 0 && totalStock <= 10;
+
                 return (
                   <tr
                     key={p.id}
@@ -155,7 +158,11 @@ export function ProductsTable({
                         ? "bg-rose-50/20 opacity-85"
                         : isInactive
                           ? "bg-zinc-50/70 opacity-85"
-                          : ""
+                          : isOutOfStockRow
+                            ? "bg-rose-50/45"
+                            : isLowStockRow
+                              ? "bg-amber-50/35"
+                              : ""
                     }`}
                   >
                     <td className="p-4">
@@ -233,8 +240,16 @@ export function ProductsTable({
                             Cost: ${Number(p.costPrice).toFixed(2)}
                           </div>
                         )} */}
-                        <div className="text-[10px] text-emerald-700 font-semibold">
-                          {stockUs} in stock
+                        <div
+                          className={`text-[10px] font-bold ${
+                            stockUs <= 0
+                              ? "inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-rose-600 text-white animate-blink-danger"
+                              : stockUs <= 10
+                              ? "inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-amber-500 text-white animate-blink-warning"
+                              : "text-emerald-700"
+                          }`}
+                        >
+                          {stockUs <= 0 ? "Out of stock (0)" : `${stockUs} in stock`}
                         </div>
                       </div>
                     </td>
@@ -243,23 +258,41 @@ export function ProductsTable({
                         <span className="font-bold text-blue-900">
                           CA${Number(priceCad).toFixed(2)}
                         </span>
-                        <div className="text-[10px] text-blue-700 font-semibold">
-                          {stockCa} in stock
+                        <div
+                          className={`text-[10px] font-bold ${
+                            stockCa <= 0
+                              ? "inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-rose-600 text-white animate-blink-danger"
+                              : stockCa <= 10
+                              ? "inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-amber-500 text-white animate-blink-warning"
+                              : "text-blue-700"
+                          }`}
+                        >
+                          {stockCa <= 0 ? "Out of stock (0)" : `${stockCa} in stock`}
                         </div>
                       </div>
                     </td>
                     <td className="p-4">
-                      <span
-                        className={`font-bold ${
-                          totalStock <= 0
-                            ? "text-rose-600"
-                            : totalStock <= 10
-                              ? "text-amber-600"
-                              : "text-emerald-700"
-                        }`}
-                      >
-                        {totalStock <= 0 ? "Out of stock (0)" : `${totalStock} units`}
-                      </span>
+                      {totalStock <= 0 ? (
+                        <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[11px] font-extrabold bg-rose-600 text-white border border-rose-700 animate-blink-danger whitespace-nowrap shadow-xs">
+                          <span className="relative flex h-2 w-2">
+                            <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-white opacity-75" />
+                            <span className="relative inline-flex rounded-full h-2 w-2 bg-white" />
+                          </span>
+                          Out of stock (0)
+                        </span>
+                      ) : totalStock <= 10 ? (
+                        <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[11px] font-extrabold bg-amber-500 text-white border border-amber-600 animate-blink-warning whitespace-nowrap shadow-xs">
+                          <span className="relative flex h-2 w-2">
+                            <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-white opacity-75" />
+                            <span className="relative inline-flex rounded-full h-2 w-2 bg-white" />
+                          </span>
+                          Low stock ({totalStock})
+                        </span>
+                      ) : (
+                        <span className="font-bold text-emerald-700">
+                          {totalStock} units
+                        </span>
+                      )}
                     </td>
                     <td className="p-4 text-right">
                       <div className="flex items-center justify-end gap-1.5">

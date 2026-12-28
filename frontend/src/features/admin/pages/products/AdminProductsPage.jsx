@@ -1,5 +1,7 @@
-import React from "react";
+import React, { useState } from "react";
 import { Link } from "react-router-dom";
+import { useQuery } from "@tanstack/react-query";
+import { Api } from "@/services/api/api-client.js";
 import {
   Package,
   Boxes,
@@ -9,10 +11,12 @@ import {
   EyeOff,
   Trash2,
   AlertTriangle,
+  PackageX,
 } from "lucide-react";
 import { Button } from "@/components/ui/Button.jsx";
 import { Pagination } from "@/components/common/Pagination.jsx";
 import { ViewProductModal } from "@/features/admin/pages/components/ViewProductModal.jsx";
+import { StockAlertModal } from "@/features/admin/components/StockAlertModal.jsx";
 import { useProducts } from "./hooks/useProducts.js";
 import { ProductFilterBar } from "./components/ProductFilterBar.jsx";
 import { ProductsTable } from "./components/ProductsTable.jsx";
@@ -60,7 +64,16 @@ export function AdminProductsPage() {
     fetchingProducts,
   } = useProducts();
 
+  const [stockAlertModal, setStockAlertModal] = useState({ open: false, tab: "out_of_stock" });
+  const { data: inventorySummary } = useQuery({
+    queryKey: ["admin-inventory-summary"],
+    queryFn: () => Api.admin.getInventorySummary(),
+    staleTime: 30000,
+    refetchInterval: 60000,
+  });
   const stats = productStats || {};
+  const outOfStockCount = Number(inventorySummary?.outOfStockCount ?? stats.outOfStock ?? 0);
+  const lowStockCount = Number(inventorySummary?.lowStockCount ?? stats.lowStock ?? 0);
   const statCards = [
     {
       key: "all",
@@ -122,92 +135,109 @@ export function AdminProductsPage() {
     {
       key: "out_of_stock",
       label: "Out of Stock",
-      value: stats.outOfStock ?? 0,
+      value: outOfStockCount,
+      icon: PackageX,
+      iconColor: "text-rose-700",
+      bgColor: "bg-rose-100",
+      activeClass: "border-rose-500 bg-rose-100 ring-2 ring-rose-300",
+      hoverClass: "hover:border-rose-500 hover:bg-rose-100/80",
+      title: `Out of stock products (${outOfStockCount}) — Click to filter & view alert`,
+      alertClass: outOfStockCount > 0 ? "border-rose-500 bg-rose-50 animate-blink-danger" : "",
+      alertTab: "out_of_stock",
+    },
+    {
+      key: "low_stock",
+      label: "Low Stock",
+      value: lowStockCount,
       icon: AlertTriangle,
-      iconColor: "text-amber-600",
-      bgColor: "bg-amber-100/80",
-      activeClass: "border-amber-400 bg-amber-50/70 ring-1 ring-amber-300",
-      hoverClass: "hover:border-amber-300 hover:bg-amber-50/40",
-      title: `Out of stock products (${stats.lowStock ?? 0} low stock ≤10 units)`,
-      badge: stats.lowStock > 0 ? `+${stats.lowStock} low` : null,
+      iconColor: "text-amber-700",
+      bgColor: "bg-amber-100",
+      activeClass: "border-amber-500 bg-amber-100 ring-2 ring-amber-300",
+      hoverClass: "hover:border-amber-500 hover:bg-amber-100/80",
+      title: `Low stock products ≤10 units (${lowStockCount}) — Click to filter & view alert`,
+      alertClass: lowStockCount > 0 ? "border-amber-500 bg-amber-50 animate-blink-warning" : "",
+      alertTab: "low_stock",
     },
   ];
 
   return (
     <div className="space-y-6">
-      {/* Header: Title + Small Smart KPI Cards + Add Button */}
-      <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-4 pb-4 border-b border-border">
-        <div className="flex flex-col lg:flex-row lg:items-center gap-4 flex-1 min-w-0">
+      {/* Header: Clean Title + Prominent Add Button, then Smart KPI Cards */}
+      <div className="space-y-4 pb-4 border-b border-border">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div className="shrink-0">
             <h1 className="text-2xl font-bold text-text-primary flex items-center gap-2.5">
-              <Package className="w-6 h-6 text-[#00875A]" />
+              <Package className="w-6 h-6 text-[#006B3C]" strokeWidth={1.85} />
               Products Catalog
             </h1>
           </div>
 
-          {/* Smart Catalog Stat Cards */}
-          <div className="flex flex-wrap items-center gap-2 xl:ml-auto">
-            {statCards.map((card) => {
-              const Icon = card.icon;
-              const isSelected = !card.isInfoOnly && statusFilter === card.key;
-              return (
-                <button
-                  key={card.key}
-                  type="button"
-                  title={card.title}
-                  onClick={() => {
-                    if (card.isInfoOnly) return;
-                    setStatusFilter(isSelected && card.key !== "active" ? "active" : card.key);
-                  }}
-                  className={`group flex items-center gap-2 px-2.5 py-1.5 rounded-xl border bg-white text-left transition-all shadow-2xs ${
-                    card.isInfoOnly ? "cursor-default" : "cursor-pointer"
-                  } ${
-                    isSelected
-                      ? card.activeClass
-                      : `border-slate-200 ${card.isInfoOnly ? "" : card.hoverClass}`
-                  }`}
-                >
-                  <div
-                    className={`w-6 h-6 rounded-lg flex items-center justify-center shrink-0 ${card.bgColor}`}
-                  >
-                    <Icon className={`w-3.5 h-3.5 ${card.iconColor}`} />
-                  </div>
-                  <div className="leading-none pr-0.5">
-                    <div className="flex items-center gap-1.5">
-                      {loadingStats ? (
-                        <span className="inline-block w-5 h-3.5 bg-slate-200 rounded animate-pulse" />
-                      ) : (
-                        <span className="text-sm font-extrabold text-slate-900 tabular-nums">
-                          {card.value}
-                        </span>
-                      )}
-                      {!loadingStats && card.badge && (
-                        <span className="text-[9px] font-bold px-1 py-0.5 rounded bg-amber-100 text-amber-800">
-                          {card.badge}
-                        </span>
-                      )}
-                    </div>
-                    <span className="text-[10px] font-semibold text-slate-500 uppercase tracking-wide block mt-0.5">
-                      {card.label}
-                    </span>
-                  </div>
-                </button>
-              );
-            })}
+          <div className="flex items-center gap-3 shrink-0">
+            <Link to="/admin/products/new" className="w-full sm:w-auto">
+              <Button
+                variant="primary"
+                size="md"
+                icon={Plus}
+                className="w-full sm:w-auto bg-[#006B3C] hover:bg-[#005530] active:bg-[#004426] text-white font-bold px-5 py-2.5 shadow-sm hover:shadow-md focus:ring-[#006B3C] cursor-pointer whitespace-nowrap"
+              >
+                Add New Product
+              </Button>
+            </Link>
           </div>
         </div>
 
-        <div className="flex items-center gap-3 shrink-0">
-          <Link to="/admin/products/new">
-            <Button
-              variant="primary"
-              size="sm"
-              icon={Plus}
-              className="font-bold shadow-xs cursor-pointer"
-            >
-              Add New Product
-            </Button>
-          </Link>
+        {/* Smart Catalog Stat Cards */}
+        <div className="flex flex-wrap items-center gap-2.5">
+          {statCards.map((card) => {
+            const Icon = card.icon;
+            const isSelected = !card.isInfoOnly && statusFilter === card.key;
+            return (
+              <button
+                key={card.key}
+                type="button"
+                title={card.title}
+                onClick={() => {
+                  if (card.isInfoOnly) return;
+                  if (card.alertTab && card.value > 0) {
+                    setStockAlertModal({ open: true, tab: card.alertTab });
+                  }
+                  setStatusFilter(isSelected && card.key !== "active" ? "active" : card.key);
+                }}
+                className={`group flex items-center gap-2 px-3 py-1.5 rounded-xl border text-left transition-all shadow-2xs ${card.isInfoOnly ? "cursor-default" : "cursor-pointer"
+                  } ${isSelected
+                    ? `${card.activeClass} ${card.alertClass ? (card.key === "out_of_stock" ? "animate-blink-danger" : "animate-blink-warning") : ""}`
+                    : card.alertClass
+                    ? `${card.alertClass} ${card.hoverClass}`
+                    : `bg-white border-slate-200 ${card.isInfoOnly ? "" : card.hoverClass}`
+                  }`}
+              >
+                <div
+                  className={`w-7 h-7 rounded-lg flex items-center justify-center shrink-0 ${card.bgColor}`}
+                >
+                  <Icon className={`w-4 h-4 ${card.iconColor}`} strokeWidth={1.85} />
+                </div>
+                <div className="leading-none pr-0.5">
+                  <div className="flex items-center gap-1.5">
+                    {loadingStats ? (
+                      <span className="inline-block w-5 h-3.5 bg-slate-200 rounded animate-pulse" />
+                    ) : (
+                      <span className="text-sm font-extrabold text-slate-900 tabular-nums">
+                        {card.value}
+                      </span>
+                    )}
+                    {!loadingStats && card.badge && (
+                      <span className="text-[9px] font-bold px-1 py-0.5 rounded bg-amber-100 text-amber-800">
+                        {card.badge}
+                      </span>
+                    )}
+                  </div>
+                  <span className="text-[10px] font-semibold text-slate-500 uppercase tracking-wide block mt-0.5">
+                    {card.label}
+                  </span>
+                </div>
+              </button>
+            );
+          })}
         </div>
       </div>
 
@@ -270,6 +300,15 @@ export function AdminProductsPage() {
         onClose={() => setDeletingProduct(null)}
         onConfirm={(id) => deleteProductMutation.mutate(id)}
         isLoading={deleteProductMutation.isPending}
+      />
+
+      {/* Stock Alert Popup (Out of Stock & Low Stock) */}
+      <StockAlertModal
+        isOpen={stockAlertModal.open}
+        onClose={() => setStockAlertModal((prev) => ({ ...prev, open: false }))}
+        initialTab={stockAlertModal.tab}
+        outOfStockCount={outOfStockCount}
+        lowStockCount={lowStockCount}
       />
     </div>
   );
