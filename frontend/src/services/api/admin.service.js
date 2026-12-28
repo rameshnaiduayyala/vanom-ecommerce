@@ -46,6 +46,12 @@ export const adminService = {
     return apiClient.get("/inventory/summary");
   },
 
+  sendWeeklyStockReport: async (recipients = null) => {
+    return apiClient.post("/inventory/reports/send-weekly", {
+      ...(Array.isArray(recipients) && recipients.length > 0 ? { recipients } : {}),
+    });
+  },
+
   getLowStock: async () => {
     return apiClient.get("/inventory/low-stock");
   },

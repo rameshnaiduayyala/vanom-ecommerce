@@ -39,24 +39,32 @@ function getSmtpTransporter() {
 /**
  * Resend HTTP Provider
  */
-async function sendViaResend({ to, from, subject, html, text }) {
+async function sendViaResend({ to, from, subject, html, text, attachments = [] }) {
   const logoBuffer = getInlineLogoBuffer(html);
+  const resendAttachments = [];
+  if (logoBuffer) {
+    resendAttachments.push({
+      filename: "logo.png",
+      content: logoBuffer.toString("base64"),
+      content_id: "vanom-logo",
+    });
+  }
+  for (const att of attachments) {
+    if (!att?.content || !att?.filename) continue;
+    const buf = Buffer.isBuffer(att.content) ? att.content : Buffer.from(att.content);
+    resendAttachments.push({
+      filename: att.filename,
+      content: buf.toString("base64"),
+    });
+  }
   const payload = {
     from,
     to: Array.isArray(to) ? to : [to],
     subject,
     html,
     text,
+    ...(resendAttachments.length > 0 ? { attachments: resendAttachments } : {}),
   };
-  if (logoBuffer) {
-    payload.attachments = [
-      {
-        filename: "logo.png",
-        content: logoBuffer.toString("base64"),
-        content_id: "vanom-logo",
-      },
-    ];
-  }
 
   const response = await fetch("https://api.resend.com/emails", {
     method: "POST",
@@ -99,26 +107,20 @@ async function sendViaSes({ to, from, subject, html, text }) {
 /**
  * Nodemailer (SMTP / cPanel Mail / SendGrid / Mailgun)
  */
-async function sendViaSmtp({ to, from, subject, html, text }) {
+async function sendViaSmtp({ to, from, subject, html, text, attachments = [] }) {
   const transporter = getSmtpTransporter();
   const logoBuffer = getInlineLogoBuffer(html);
+  const mailAttachments = [
+    ...(logoBuffer ? [{ filename: "logo.png", content: logoBuffer, cid: "vanom-logo" }] : []),
+    ...attachments,
+  ];
   return transporter.sendMail({
     from,
     to: Array.isArray(to) ? to.join(", ") : to,
     subject,
     html,
     text,
-    ...(logoBuffer
-      ? {
-          attachments: [
-            {
-              filename: "logo.png",
-              content: logoBuffer,
-              cid: "vanom-logo",
-            },
-          ],
-        }
-      : {}),
+    ...(mailAttachments.length > 0 ? { attachments: mailAttachments } : {}),
   });
 }
 
@@ -157,11 +159,15 @@ function getPapercutTransporter() {
 /**
  * Papercut Local SMTP Provider (Development Mode)
  */
-async function sendViaPapercut({ to, from, subject, html, text }) {
+async function sendViaPapercut({ to, from, subject, html, text, attachments = [] }) {
   const host = env.papercutHost || env.smtpHost || "127.0.0.1";
   const port = env.papercutPort || env.smtpPort || 25;
   const transporter = getPapercutTransporter();
   const logoBuffer = getInlineLogoBuffer(html);
+  const mailAttachments = [
+    ...(logoBuffer ? [{ filename: "logo.png", content: logoBuffer, cid: "vanom-logo" }] : []),
+    ...attachments,
+  ];
 
   try {
     const result = await transporter.sendMail({
@@ -170,17 +176,7 @@ async function sendViaPapercut({ to, from, subject, html, text }) {
       subject,
       html,
       text,
-      ...(logoBuffer
-        ? {
-            attachments: [
-              {
-                filename: "logo.png",
-                content: logoBuffer,
-                cid: "vanom-logo",
-              },
-            ],
-          }
-        : {}),
+      ...(mailAttachments.length > 0 ? { attachments: mailAttachments } : {}),
     });
 
     console.log(`[Email] 📬 Successfully delivered to local Papercut SMTP (${host}:${port}) -> ${Array.isArray(to) ? to.join(", ") : to} [Subject: "${subject}"]`);
@@ -199,21 +195,21 @@ async function sendViaPapercut({ to, from, subject, html, text }) {
  *
  * @param {{ to: string|string[], subject: string, html: string, text?: string }} options
  */
-export async function dispatchEmail({ to, subject, html, text }) {
+export async function dispatchEmail({ to, subject, html, text, attachments = [] }) {
   const from = env.emailFrom || "noreply@vanom.com";
   const isDevelopment = env.nodeEnv === "development";
   const provider = (env.emailProvider || "console").toLowerCase();
 
   // In development mode (or when explicitly set to papercut), send to local Papercut SMTP
   if (isDevelopment || provider === "papercut") {
-    return sendViaPapercut({ to, from, subject, html, text });
+    return sendViaPapercut({ to, from, subject, html, text, attachments });
   }
 
   switch (provider) {
     case "smtp":
-      return sendViaSmtp({ to, from, subject, html, text });
+      return sendViaSmtp({ to, from, subject, html, text, attachments });
     case "resend":
-      return sendViaResend({ to, from, subject, html, text });
+      return sendViaResend({ to, from, subject, html, text, attachments });
     case "ses":
       return sendViaSes({ to, from, subject, html, text });
     case "console":

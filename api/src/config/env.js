@@ -73,5 +73,12 @@ export const env = {
   // Shipping provider selection: shippo, easypost, or auto.
   shippingProvider,
   easyPostApiKey: process.env.EASYPOST_API_KEY || "",
-  easyPostWebhookSecret: process.env.EASYPOST_WEBHOOK_SECRET || ""
+  easyPostWebhookSecret: process.env.EASYPOST_WEBHOOK_SECRET || "",
+  enableWeeklyStockReport: process.env.ENABLE_WEEKLY_STOCK_REPORT === "true",
+  stockReportCron: process.env.STOCK_REPORT_CRON || "0 9 * * 5",
+  stockReportTimezone: process.env.STOCK_REPORT_TIMEZONE || "America/New_York",
+  stockReportRecipients: (process.env.STOCK_REPORT_RECIPIENTS || "")
+    .split(",")
+    .map((e) => e.trim())
+    .filter(Boolean),
 };

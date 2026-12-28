@@ -27,8 +27,8 @@ export function DashboardRecentActivity({
       <div className="lg:col-span-7 bg-white rounded-2xl border border-slate-200/90 p-5 sm:p-6 shadow-xs space-y-4">
         <div className="flex items-center justify-between border-b border-slate-100 pb-4">
           <div className="flex items-center gap-2.5">
-            <div className="w-8 h-8 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center shrink-0">
-              <ShoppingBag className="w-4 h-4" />
+            <div className="w-10 h-10 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center shrink-0">
+              <ShoppingBag className="w-5 h-5" strokeWidth={1.85} />
             </div>
             <div>
               <div className="flex items-center gap-2">
@@ -202,8 +202,8 @@ export function DashboardRecentActivity({
         <div className="bg-white rounded-2xl border border-slate-200/90 p-5 sm:p-6 shadow-xs space-y-4">
           <div className="flex items-center justify-between border-b border-slate-100 pb-4">
             <div className="flex items-center gap-2.5">
-              <div className="w-8 h-8 rounded-xl bg-amber-50 text-amber-700 flex items-center justify-center shrink-0">
-                <Sparkles className="w-4 h-4" />
+              <div className="w-10 h-10 rounded-xl bg-amber-50 text-amber-700 flex items-center justify-center shrink-0">
+                <Sparkles className="w-5 h-5" strokeWidth={1.85} />
               </div>
               <div>
                 <div className="flex items-center gap-2">
@@ -308,8 +308,8 @@ export function DashboardRecentActivity({
         ) : pendingApps.length > 0 ? (
           <div className="bg-amber-50/70 border border-amber-200/80 rounded-2xl p-4 flex items-center justify-between gap-3 shadow-2xs">
             <div className="flex items-center gap-3">
-              <div className="w-9 h-9 rounded-xl bg-amber-500 text-white flex items-center justify-center shrink-0 shadow-2xs">
-                <ShieldCheck className="w-5 h-5" />
+              <div className="w-11 h-11 rounded-xl bg-amber-500 text-white flex items-center justify-center shrink-0 shadow-2xs">
+                <ShieldCheck className="w-[22px] h-[22px]" strokeWidth={1.85} />
               </div>
               <div>
                 <p className="text-xs font-bold text-slate-900">

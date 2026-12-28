@@ -1,6 +1,6 @@
 import React from "react";
 import { Link } from "react-router-dom";
-import { Search, HelpCircle, Bell, Store, Menu as MenuIcon } from "lucide-react";
+import { Search, HelpCircle, Bell, Store, Menu as MenuIcon, AlertTriangle, PackageX } from "lucide-react";
 import { ROUTES } from "../../constants/routes.js";
 import { AdminProfileDropdown } from "./AdminProfileDropdown.jsx";
 
@@ -9,6 +9,9 @@ export function AdminTopbar({
   onToggleSidebar,
   searchQuery,
   onSearchChange,
+  outOfStockCount = 0,
+  lowStockCount = 0,
+  onOpenStockAlert,
 }) {
   return (
     <header className="h-16 bg-white border-b border-slate-200 px-4 sm:px-6 flex items-center justify-between gap-4 shrink-0 z-20">
@@ -40,7 +43,34 @@ export function AdminTopbar({
       </div>
 
       {/* Right Header Actions */}
-      <div className="flex items-center gap-2.5 sm:gap-4 shrink-0">
+      <div className="flex items-center gap-2 sm:gap-3 shrink-0">
+        {/* Blinking Stock Alert Pills */}
+        {outOfStockCount > 0 && (
+          <button
+            type="button"
+            onClick={() => onOpenStockAlert?.("out_of_stock")}
+            className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 border border-rose-300 text-rose-700 text-xs font-bold transition-colors cursor-pointer animate-blink-danger whitespace-nowrap"
+            title={`${outOfStockCount} out of stock products — Click to view`}
+          >
+            <PackageX className="w-3.5 h-3.5 shrink-0" strokeWidth={2} />
+            <span className="tabular-nums">{outOfStockCount}</span>
+            <span className="hidden xl:inline">Out of Stock</span>
+          </button>
+        )}
+
+        {lowStockCount > 0 && (
+          <button
+            type="button"
+            onClick={() => onOpenStockAlert?.("low_stock")}
+            className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-amber-50 hover:bg-amber-100 border border-amber-300 text-amber-800 text-xs font-bold transition-colors cursor-pointer animate-blink-warning whitespace-nowrap"
+            title={`${lowStockCount} low stock products (≤10 units) — Click to view`}
+          >
+            <AlertTriangle className="w-3.5 h-3.5 shrink-0" strokeWidth={2} />
+            <span className="tabular-nums">{lowStockCount}</span>
+            <span className="hidden xl:inline">Low Stock</span>
+          </button>
+        )}
+
         {/* View Store Button with Store Icon */}
         <Link
           to={ROUTES.HOME}

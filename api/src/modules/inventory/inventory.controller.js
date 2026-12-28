@@ -197,3 +197,19 @@ export async function getValuationReport(request, reply) {
   const data = await inventoryService.getInventoryValuation(org.id);
   return sendSuccess(reply, { data });
 }
+
+export async function sendWeeklyStockReportNow(request, reply) {
+  const org = await resolveUserOrganization(request.user);
+  const { runWeeklyStockReportJob } = await import("../../jobs/weeklyStockReport.job.js");
+  const recipients = Array.isArray(request.body?.recipients) && request.body.recipients.length > 0
+    ? request.body.recipients
+    : null;
+  const results = await runWeeklyStockReportJob({
+    organizationId: org.id,
+    overrideRecipients: recipients,
+  });
+  return sendSuccess(reply, {
+    data: results,
+    message: "Weekly stock report processed successfully",
+  });
+}

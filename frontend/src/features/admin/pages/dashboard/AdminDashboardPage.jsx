@@ -45,7 +45,7 @@ export function AdminDashboardPage() {
             </h1>
             {isFetching && !isLoading && (
               <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-50 text-[#006B3C] text-[11px] font-bold border border-emerald-200/80 shadow-2xs animate-pulse">
-                <Loader2 className="w-3 h-3 animate-spin text-[#006B3C]" />
+                <Loader2 className="w-3.5 h-3.5 animate-spin text-[#006B3C]" />
                 <span>Refreshing...</span>
               </span>
             )}
@@ -59,7 +59,7 @@ export function AdminDashboardPage() {
         <div className="flex items-center gap-2 overflow-x-auto max-w-full pb-1 sm:pb-0">
           <div className="inline-flex items-center gap-1 bg-white border border-slate-200/90 rounded-xl p-1 shadow-2xs text-xs shrink-0">
             <span className="hidden md:flex items-center pl-2 pr-1 text-slate-400">
-              <Calendar className="w-3.5 h-3.5" />
+              <Calendar className="w-4 h-4" />
             </span>
             {DATE_RANGE_OPTIONS.map((opt) => {
               const active = timeRange === opt.value;

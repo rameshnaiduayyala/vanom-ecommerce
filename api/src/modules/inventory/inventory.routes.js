@@ -163,4 +163,18 @@ export async function inventoryRoutes(fastify) {
   fastify.get("/inventory/summary", { preHandler: inventoryViewer }, controller.getSummaryReport);
   fastify.get("/inventory/reports/summary", { preHandler: inventoryViewer }, controller.getSummaryReport);
   fastify.get("/inventory/reports/valuation", { preHandler: inventoryViewer }, controller.getValuationReport);
+  fastify.post("/inventory/reports/send-weekly", {
+    preHandler: [authenticate, authorize("SUPERADMIN", "COMPANY_ADMIN")],
+    schema: {
+      body: {
+        type: "object",
+        properties: {
+          recipients: {
+            type: "array",
+            items: { type: "string", format: "email" }
+          }
+        }
+      }
+    }
+  }, controller.sendWeeklyStockReportNow);
 }

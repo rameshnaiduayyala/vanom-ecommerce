@@ -20,9 +20,12 @@ import {
   Percent,
   Layers,
   Sparkles,
+  Send,
+  Loader2,
 } from "lucide-react";
 import { storeService } from "@/services/api/store.service.js";
 import { uploadService } from "@/services/api/upload.service.js";
+import { Api } from "@/services/api/api-client.js";
 import { toast } from "@/stores/ui.store.js";
 import { useStoreSettingsStore } from "@/stores/store.store.js";
 import { Button } from "@/components/ui/Button.jsx";
@@ -75,6 +78,40 @@ export function AdminStoreSettingsPage() {
   const [uploadingField, setUploadingField] = useState(null);
   const [showDeleteModal, setShowDeleteModal] = useState(false);
   const [deleting, setDeleting] = useState(false);
+  const [reportRecipientInput, setReportRecipientInput] = useState("");
+  const [sendingReport, setSendingReport] = useState(false);
+
+  const handleSendWeeklyStockReport = async () => {
+    try {
+      setSendingReport(true);
+      const customRecipients = reportRecipientInput
+        .split(",")
+        .map((e) => e.trim())
+        .filter(Boolean);
+      const res = await Api.admin.sendWeeklyStockReport(
+        customRecipients.length > 0 ? customRecipients : null
+      );
+      const firstResult = Array.isArray(res) ? res[0] : res?.data?.[0];
+      if (firstResult?.skipped) {
+        toast.warning(
+          "No Recipients Found",
+          firstResult.reason || "Enter an email address or configure STOCK_REPORT_RECIPIENTS."
+        );
+        return;
+      }
+      const sentCount = firstResult?.recipients?.length;
+      toast.success(
+        "Stock Report Sent",
+        sentCount
+          ? `Weekly stock report sent to ${sentCount} recipient(s) with CSV attachment.`
+          : "Weekly stock report email has been dispatched."
+      );
+    } catch (error) {
+      toast.error("Failed to Send Report", error?.message || "Could not send weekly stock report email.");
+    } finally {
+      setSendingReport(false);
+    }
+  };
 
   useEffect(() => {
     fetchStoreSettings();
@@ -707,6 +744,58 @@ export function AdminStoreSettingsPage() {
                 onChange={(e) => handleInputChange("standardShippingFee", e.target.value)}
                 helperText="Default fee if minimum not reached."
               />
+            </div>
+          </div>
+
+          {/* Weekly Friday Stock Report Manual Trigger */}
+          <div className="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm space-y-4">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-100 pb-3">
+              <div>
+                <h2 className="text-base font-bold text-slate-900 flex items-center gap-2">
+                  <Mail className="w-4 h-4 text-[#006B3C]" />
+                  Weekly Friday Stock Report Email
+                </h2>
+                <p className="text-xs text-slate-500 mt-0.5">
+                  Automatically sends every Friday (9:00 AM) with warehouse breakdown &amp; CSV attachment. Trigger manually anytime to test or send immediately.
+                </p>
+              </div>
+              <Badge variant="success" size="sm">
+                Auto: Fridays
+              </Badge>
+            </div>
+
+            <div className="flex flex-col sm:flex-row sm:items-end gap-3">
+              <div className="flex-1">
+                <Input
+                  label="Override Recipients (Optional)"
+                  type="text"
+                  placeholder="admin@vanom.com, inventory@vanom.com"
+                  icon={Mail}
+                  value={reportRecipientInput}
+                  onChange={(e) => setReportRecipientInput(e.target.value)}
+                  helperText="Leave empty to send to configured STOCK_REPORT_RECIPIENTS or active admins."
+                />
+              </div>
+              <Button
+                type="button"
+                variant="primary"
+                size="md"
+                onClick={handleSendWeeklyStockReport}
+                disabled={sendingReport}
+                className="bg-[#006B3C] hover:bg-[#005530] text-white font-bold px-5 py-2.5 shadow-sm shrink-0 sm:mb-6"
+              >
+                {sendingReport ? (
+                  <>
+                    <Loader2 className="w-4 h-4 animate-spin" />
+                    <span>Sending...</span>
+                  </>
+                ) : (
+                  <>
+                    <Send className="w-4 h-4" />
+                    <span>Send Stock Report Now</span>
+                  </>
+                )}
+              </Button>
             </div>
           </div>
         </div>

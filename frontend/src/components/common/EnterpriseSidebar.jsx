@@ -152,15 +152,16 @@ export function EnterpriseSidebar({
                   type="button"
                   onClick={() => toggleSubmenu(item.id)}
                   title={collapsed ? item.label : undefined}
-                  className={`w-full flex items-center justify-between gap-3 px-3 py-2 rounded-xl text-xs font-semibold transition-all cursor-pointer group ${parentActive
+                  className={`w-full flex items-center ${collapsed ? "justify-center px-0" : "justify-between px-3"} gap-3 py-2.5 rounded-xl text-[13px] font-semibold transition-all cursor-pointer group ${parentActive
                       ? "text-white bg-white/[0.08] shadow-2xs"
                       : "text-slate-300 hover:text-white hover:bg-white/[0.05]"
                     }`}
                 >
-                  <div className="flex items-center gap-2.5 min-w-0">
+                  <div className="flex items-center gap-3 min-w-0">
                     {Icon && (
                       <Icon
-                        className={`w-4 h-4 shrink-0 transition-colors ${parentActive
+                        strokeWidth={1.75}
+                        className={`w-[19px] h-[19px] shrink-0 transition-colors ${parentActive
                             ? "text-emerald-400"
                             : "text-slate-400 group-hover:text-slate-200"
                           }`}
@@ -182,7 +183,8 @@ export function EnterpriseSidebar({
                         </span>
                       )}
                       <ChevronDown
-                        className={`w-3.5 h-3.5 text-slate-400 transition-transform duration-200 ${isOpen ? "rotate-180 text-white" : ""
+                        strokeWidth={1.75}
+                        className={`w-4 h-4 text-slate-400 transition-transform duration-200 ${isOpen ? "rotate-180 text-white" : ""
                           }`}
                       />
                     </div>
@@ -200,14 +202,14 @@ export function EnterpriseSidebar({
                         <Link
                           key={child.id || child.path}
                           to={child.path}
-                          className={`flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg text-xs transition-all ${childActive
+                          className={`flex items-center justify-between gap-2 px-2.5 py-2 rounded-lg text-[12.5px] transition-all ${childActive
                               ? "bg-[#00875A] text-white font-bold shadow-xs"
                               : "text-slate-300 hover:text-white hover:bg-white/[0.05] font-medium"
                             }`}
                         >
-                          <div className="flex items-center gap-2 min-w-0">
+                          <div className="flex items-center gap-2.5 min-w-0">
                             {ChildIcon ? (
-                              <ChildIcon className="w-3.5 h-3.5 shrink-0" />
+                              <ChildIcon strokeWidth={1.75} className="w-4 h-4 shrink-0" />
                             ) : (
                               <span
                                 className={`w-1.5 h-1.5 rounded-full shrink-0 ${childActive ? "bg-white" : "bg-emerald-400/40"
@@ -242,15 +244,16 @@ export function EnterpriseSidebar({
               key={item.id || item.path}
               to={item.path}
               title={collapsed ? item.label : undefined}
-              className={`flex items-center justify-between gap-3 px-3 py-2 rounded-xl text-xs font-semibold transition-all cursor-pointer group ${singleActive
+              className={`flex items-center ${collapsed ? "justify-center px-0" : "justify-between px-3"} gap-3 py-2.5 rounded-xl text-[13px] font-semibold transition-all cursor-pointer group ${singleActive
                   ? "bg-[#00875A] text-white shadow-xs font-bold"
                   : "text-slate-300 hover:text-white hover:bg-white/[0.05] font-medium"
                 }`}
             >
-              <div className="flex items-center gap-2.5 min-w-0">
+              <div className="flex items-center gap-3 min-w-0">
                 {Icon && (
                   <Icon
-                    className={`w-4 h-4 shrink-0 transition-colors ${singleActive ? "text-white" : "text-slate-400 group-hover:text-slate-200"
+                    strokeWidth={1.75}
+                    className={`w-[19px] h-[19px] shrink-0 transition-colors ${singleActive ? "text-white" : "text-slate-400 group-hover:text-slate-200"
                       }`}
                   />
                 )}

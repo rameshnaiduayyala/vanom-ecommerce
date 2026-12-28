@@ -5,7 +5,7 @@ import { env } from "../config/env.js";
 /**
  * Universal email sender helper
  */
-export async function sendEmail({ to, subject, template, data = {} }) {
+export async function sendEmail({ to, subject, template, data = {}, attachments = [] }) {
   const { html, text } = await renderEmail(template, {
     title: subject,
     preview: data.preview || subject,
@@ -17,6 +17,7 @@ export async function sendEmail({ to, subject, template, data = {} }) {
     subject,
     html,
     text,
+    attachments,
   });
 }
 
@@ -355,5 +356,44 @@ export async function sendPaymentStatusEmail({
       ctaUrl,
       preview: subject,
     },
+  });
+}
+
+/**
+ * Inventory: Weekly Friday Stock Report Email
+ */
+export async function sendWeeklyStockReportEmail({
+  to,
+  report,
+  csvBuffer = null,
+  csvFilename = "vanom-stock-report.csv",
+}) {
+  if (!to || (Array.isArray(to) && to.length === 0)) return null;
+
+  const outCount = report?.summary?.outOfStockCount ?? 0;
+  const lowCount = report?.summary?.lowStockCount ?? 0;
+  const subject = `Weekly Stock Report (${report?.reportDate || "Friday"}) — ${outCount} Out, ${lowCount} Low`;
+  const inventoryUrl = `${(env.clientUrl || "http://localhost:5173").replace(/\/$/, "")}/admin/inventory`;
+
+  const attachments = csvBuffer
+    ? [
+        {
+          filename: csvFilename,
+          content: csvBuffer,
+          contentType: "text/csv; charset=utf-8",
+        },
+      ]
+    : [];
+
+  return sendEmail({
+    to,
+    subject,
+    template: "inventory/weekly-stock-report.html",
+    data: {
+      ...report,
+      inventoryUrl,
+      preview: subject,
+    },
+    attachments,
   });
 }

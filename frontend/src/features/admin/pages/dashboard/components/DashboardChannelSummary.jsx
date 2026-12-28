@@ -16,7 +16,7 @@ function ChannelCard({ label, description, channel, icon, className }) {
           <p className="text-sm font-black text-slate-900">{label}</p>
           <p className="mt-1 text-xs font-medium text-slate-500">{description}</p>
         </div>
-        <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-white/80 shadow-xs">
+        <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-white/80 shadow-xs">
           {icon}
         </div>
       </div>
@@ -45,8 +45,8 @@ export function DashboardChannelSummary({ channels = {}, isLoading = false }) {
   return (
     <section className="rounded-2xl border border-slate-200/90 bg-white p-5 shadow-xs sm:p-6">
       <div className="mb-4 flex items-center gap-2.5 border-b border-slate-100 pb-4">
-        <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-slate-100 text-slate-700">
-          <BarChart3 className="h-4 w-4" />
+        <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-slate-100 text-slate-700">
+          <BarChart3 className="h-5 w-5" strokeWidth={1.85} />
         </div>
         <div>
           <h3 className="text-base font-bold tracking-tight text-slate-900">Sales by Channel</h3>
@@ -58,14 +58,14 @@ export function DashboardChannelSummary({ channels = {}, isLoading = false }) {
           label="B2B Wholesale"
           description="Business and commercial orders"
           channel={channels.b2b}
-          icon={<Building2 className="h-4 w-4 text-purple-600" />}
+          icon={<Building2 className="h-[22px] w-[22px] text-purple-600" strokeWidth={1.85} />}
           className="border-purple-200 bg-purple-50/60"
         />
         <ChannelCard
           label="B2C Retail"
           description="Direct consumer orders"
           channel={channels.b2c}
-          icon={<ShoppingBag className="h-4 w-4 text-blue-600" />}
+          icon={<ShoppingBag className="h-[22px] w-[22px] text-blue-600" strokeWidth={1.85} />}
           className="border-blue-200 bg-blue-50/60"
         />
       </div>
