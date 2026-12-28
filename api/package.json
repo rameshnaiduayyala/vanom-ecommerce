@@ -30,6 +30,7 @@
     "fastify": "^5.4.0",
     "handlebars": "^4.7.10",
     "mjml": "^5.4.1",
+    "node-cron": "^4.6.2",
     "nodemailer": "^10.0.10",
     "pdfkit": "^0.20.2",
     "prisma": "^6.16.0",
@@ -37,7 +38,6 @@
     "sharp": "^0.35.4",
     "stripe": "^22.6.2"
   },
-  "devDependencies": {},
   "overrides": {
     "fast-jwt": "^6.3.3"
   }

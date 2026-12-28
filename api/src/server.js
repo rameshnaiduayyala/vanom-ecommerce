@@ -1,6 +1,10 @@
 import { buildApp } from "./app.js";
 import { env } from "./config/env.js";
 import { prisma } from "./config/prisma.js";
+import {
+  startWeeklyStockReportScheduler,
+  stopWeeklyStockReportScheduler,
+} from "./jobs/weeklyStockReport.job.js";
 
 const app = await buildApp();
 
@@ -24,6 +28,8 @@ async function start() {
       console.log(`Server listening on port ${port}`);
       app.log.info(`Server listening on port ${port}`);
     }
+
+    startWeeklyStockReportScheduler(app.log);
   } catch (error) {
     app.log.error(error);
     process.exit(1);
@@ -32,6 +38,7 @@ async function start() {
 
 async function shutdown(signal) {
   app.log.info(`${signal} received. Shutting down...`);
+  stopWeeklyStockReportScheduler();
   await app.close();
   await prisma.$disconnect();
   process.exit(0);

@@ -1,0 +1,134 @@
+<mj-text font-size="22px" font-weight="bold" color="#0B4627" padding="0 0 4px 0">
+  Weekly Stock Report
+</mj-text>
+
+<mj-text font-size="13px" color="#64748B" padding="0 0 18px 0">
+  {{organizationName}} &bull; {{reportDate}}
+</mj-text>
+
+<mj-raw>
+  <table style="width: 100%; border-collapse: separate; border-spacing: 8px; margin: 0 -8px 18px -8px;">
+    <tr>
+      <td style="width: 33.3%; background-color: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 10px; padding: 12px; text-align: center;">
+        <div style="font-size: 20px; font-weight: 800; color: #0F172A;">{{summary.totalSkus}}</div>
+        <div style="font-size: 10px; font-weight: 700; color: #64748B; text-transform: uppercase; letter-spacing: 0.4px;">Total SKUs</div>
+      </td>
+      <td style="width: 33.3%; background-color: #ECFDF5; border: 1px solid #A7F3D0; border-radius: 10px; padding: 12px; text-align: center;">
+        <div style="font-size: 20px; font-weight: 800; color: #065F46;">{{summary.availableUnits}}</div>
+        <div style="font-size: 10px; font-weight: 700; color: #047857; text-transform: uppercase; letter-spacing: 0.4px;">Available Units</div>
+      </td>
+      <td style="width: 33.3%; background-color: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 10px; padding: 12px; text-align: center;">
+        <div style="font-size: 20px; font-weight: 800; color: #334155;">{{summary.reservedUnits}}</div>
+        <div style="font-size: 10px; font-weight: 700; color: #64748B; text-transform: uppercase; letter-spacing: 0.4px;">Reserved Units</div>
+      </td>
+    </tr>
+    <tr>
+      <td style="width: 33.3%; background-color: #FFF1F2; border: 1px solid #FECDD3; border-radius: 10px; padding: 12px; text-align: center;">
+        <div style="font-size: 20px; font-weight: 800; color: #BE123C;">{{summary.outOfStockCount}}</div>
+        <div style="font-size: 10px; font-weight: 700; color: #E11D48; text-transform: uppercase; letter-spacing: 0.4px;">Out of Stock</div>
+      </td>
+      <td style="width: 33.3%; background-color: #FFFBEB; border: 1px solid #FDE68A; border-radius: 10px; padding: 12px; text-align: center;">
+        <div style="font-size: 20px; font-weight: 800; color: #B45309;">{{summary.lowStockCount}}</div>
+        <div style="font-size: 10px; font-weight: 700; color: #D97706; text-transform: uppercase; letter-spacing: 0.4px;">Low Stock</div>
+      </td>
+      <td style="width: 33.3%; background-color: #EFF6FF; border: 1px solid #BFDBFE; border-radius: 10px; padding: 12px; text-align: center;">
+        <div style="font-size: 20px; font-weight: 800; color: #1E40AF;">{{summary.warehouseCount}}</div>
+        <div style="font-size: 10px; font-weight: 700; color: #2563EB; text-transform: uppercase; letter-spacing: 0.4px;">Warehouses</div>
+      </td>
+    </tr>
+  </table>
+</mj-raw>
+
+{{#if warehouses.length}}
+<mj-text font-size="14px" font-weight="bold" color="#0F172A" padding="8px 0 6px 0">
+  Warehouse Breakdown
+</mj-text>
+<mj-raw>
+  <table style="width: 100%; border-collapse: collapse; font-size: 12px; margin-bottom: 18px; border: 1px solid #E2E8F0; border-radius: 8px; overflow: hidden;">
+    <thead>
+      <tr style="background-color: #F1F5F9; color: #475569; text-align: left;">
+        <th style="padding: 8px 10px; font-weight: 700; border-bottom: 1px solid #E2E8F0;">Warehouse</th>
+        <th style="padding: 8px 10px; font-weight: 700; border-bottom: 1px solid #E2E8F0; text-align: right;">SKUs</th>
+        <th style="padding: 8px 10px; font-weight: 700; border-bottom: 1px solid #E2E8F0; text-align: right;">Avail.</th>
+        <th style="padding: 8px 10px; font-weight: 700; border-bottom: 1px solid #E2E8F0; text-align: right;">Out</th>
+        <th style="padding: 8px 10px; font-weight: 700; border-bottom: 1px solid #E2E8F0; text-align: right;">Low</th>
+      </tr>
+    </thead>
+    <tbody>
+      {{#each warehouses}}
+      <tr>
+        <td style="padding: 8px 10px; color: #0F172A; font-weight: 600; border-bottom: 1px solid #F1F5F9;">{{warehouseName}}</td>
+        <td style="padding: 8px 10px; color: #334155; text-align: right; border-bottom: 1px solid #F1F5F9;">{{totalSkus}}</td>
+        <td style="padding: 8px 10px; color: #065F46; font-weight: 700; text-align: right; border-bottom: 1px solid #F1F5F9;">{{availableUnits}}</td>
+        <td style="padding: 8px 10px; color: #BE123C; font-weight: 700; text-align: right; border-bottom: 1px solid #F1F5F9;">{{outOfStockCount}}</td>
+        <td style="padding: 8px 10px; color: #B45309; font-weight: 700; text-align: right; border-bottom: 1px solid #F1F5F9;">{{lowStockCount}}</td>
+      </tr>
+      {{/each}}
+    </tbody>
+  </table>
+</mj-raw>
+{{/if}}
+
+{{#if outOfStockItems.length}}
+<mj-text font-size="14px" font-weight="bold" color="#BE123C" padding="6px 0 6px 0">
+  Out of Stock Items ({{outOfStockItems.length}})
+</mj-text>
+<mj-raw>
+  <table style="width: 100%; border-collapse: collapse; font-size: 12px; margin-bottom: 18px; border: 1px solid #FECDD3;">
+    <thead>
+      <tr style="background-color: #FFF1F2; color: #9F1239; text-align: left;">
+        <th style="padding: 8px 10px; font-weight: 700; border-bottom: 1px solid #FECDD3;">Product</th>
+        <th style="padding: 8px 10px; font-weight: 700; border-bottom: 1px solid #FECDD3;">SKU</th>
+        <th style="padding: 8px 10px; font-weight: 700; border-bottom: 1px solid #FECDD3;">Warehouse</th>
+        <th style="padding: 8px 10px; font-weight: 700; border-bottom: 1px solid #FECDD3; text-align: right;">Avail.</th>
+      </tr>
+    </thead>
+    <tbody>
+      {{#each outOfStockItems}}
+      <tr>
+        <td style="padding: 7px 10px; color: #0F172A; font-weight: 600; border-bottom: 1px solid #FFE4E6;">{{displayName}}</td>
+        <td style="padding: 7px 10px; color: #475569; font-family: monospace; font-size: 11px; border-bottom: 1px solid #FFE4E6;">{{sku}}</td>
+        <td style="padding: 7px 10px; color: #334155; border-bottom: 1px solid #FFE4E6;">{{warehouseName}}</td>
+        <td style="padding: 7px 10px; color: #BE123C; font-weight: 800; text-align: right; border-bottom: 1px solid #FFE4E6;">{{available}}</td>
+      </tr>
+      {{/each}}
+    </tbody>
+  </table>
+</mj-raw>
+{{/if}}
+
+{{#if lowStockItems.length}}
+<mj-text font-size="14px" font-weight="bold" color="#B45309" padding="6px 0 6px 0">
+  Low Stock Items ({{lowStockItems.length}})
+</mj-text>
+<mj-raw>
+  <table style="width: 100%; border-collapse: collapse; font-size: 12px; margin-bottom: 18px; border: 1px solid #FDE68A;">
+    <thead>
+      <tr style="background-color: #FFFBEB; color: #92400E; text-align: left;">
+        <th style="padding: 8px 10px; font-weight: 700; border-bottom: 1px solid #FDE68A;">Product</th>
+        <th style="padding: 8px 10px; font-weight: 700; border-bottom: 1px solid #FDE68A;">SKU</th>
+        <th style="padding: 8px 10px; font-weight: 700; border-bottom: 1px solid #FDE68A;">Warehouse</th>
+        <th style="padding: 8px 10px; font-weight: 700; border-bottom: 1px solid #FDE68A; text-align: right;">Avail.</th>
+      </tr>
+    </thead>
+    <tbody>
+      {{#each lowStockItems}}
+      <tr>
+        <td style="padding: 7px 10px; color: #0F172A; font-weight: 600; border-bottom: 1px solid #FEF3C7;">{{displayName}}</td>
+        <td style="padding: 7px 10px; color: #475569; font-family: monospace; font-size: 11px; border-bottom: 1px solid #FEF3C7;">{{sku}}</td>
+        <td style="padding: 7px 10px; color: #334155; border-bottom: 1px solid #FEF3C7;">{{warehouseName}}</td>
+        <td style="padding: 7px 10px; color: #B45309; font-weight: 800; text-align: right; border-bottom: 1px solid #FEF3C7;">{{available}}</td>
+      </tr>
+      {{/each}}
+    </tbody>
+  </table>
+</mj-raw>
+{{/if}}
+
+<mj-text font-size="12px" color="#64748B" padding="4px 0 16px 0">
+  The complete per-warehouse inventory sheet is attached as a CSV file (ready to open in Excel or Google Sheets).
+</mj-text>
+
+<mj-button background-color="#0B4627" color="#ffffff" font-size="14px" font-weight="bold" border-radius="8px" href="{{inventoryUrl}}" align="left" padding="4px 0 0 0">
+  Open Admin Inventory
+</mj-button>
